@@ -1,0 +1,1538 @@
+This file is a merged representation of the entire codebase, combined into a single document by Repomix.
+
+<file_summary>
+This section contains a summary of this file.
+
+<purpose>
+This file contains a packed representation of the entire repository's contents.
+It is designed to be easily consumable by AI systems for analysis, code review,
+or other automated processes.
+</purpose>
+
+<file_format>
+The content is organized as follows:
+1. This summary section
+2. Repository information
+3. Directory structure
+4. Repository files (if enabled)
+5. Multiple file entries, each consisting of:
+  - File path as an attribute
+  - Full contents of the file
+</file_format>
+
+<usage_guidelines>
+- This file should be treated as read-only. Any changes should be made to the
+  original repository files, not this packed version.
+- When processing this file, use the file path to distinguish
+  between different files in the repository.
+- Be aware that this file may contain sensitive information. Handle it with
+  the same level of security as you would the original repository.
+</usage_guidelines>
+
+<notes>
+- Some files may have been excluded based on .gitignore rules and Repomix's configuration
+- Binary files are not included in this packed representation. Please refer to the Repository Structure section for a complete list of file paths, including binary files
+- Files matching patterns in .gitignore are excluded
+- Files matching default ignore patterns are excluded
+- Files are sorted by Git change count (files with more changes are at the bottom)
+</notes>
+
+</file_summary>
+
+<directory_structure>
+client/
+  src/
+    components/
+      CreatePinForm.jsx
+    lib/
+      aiTagger.js
+server/
+  config/
+    db.js
+  controllers/
+    auth.controller.js
+    boards.controller.js
+    pins.controller.js
+  middleware/
+    auth.middleware.js
+  models/
+    board.model.js
+    message.model.js
+    pin.model.js
+    user.model.js
+  routes/
+    auth.routes.js
+    boards.routes.js
+    pins.routes.js
+  utils/
+    credibility.js
+  .env
+  .env.example
+  index.js
+  package.json
+  README.md
+</directory_structure>
+
+<files>
+This section contains the contents of the repository's files.
+
+<file path="client/src/components/CreatePinForm.jsx">
+import React, { useState } from 'react';
+import { classifyImage } from '../lib/aiTagger';
+
+const CreatePinForm = () => {
+  const [imagePreview, setImagePreview] = useState(null);
+  const [suggestedTags, setSuggestedTags] = useState([]);
+  const [isClassifying, setIsClassifying] = useState(false);
+  const [tags, setTags] = useState([]);
+
+  const handleFileChange = async (event) => {
+    const file = event.target.files[0];
+    if (file) {
+      const previewUrl = URL.createObjectURL(file);
+      setImagePreview(previewUrl);
+      await handleImageClassification(previewUrl);
+    }
+  };
+
+  const handleImageClassification = async (previewUrl) => {
+    setIsClassifying(true);
+    const img = new Image();
+    img.src = previewUrl;
+    img.onload = async () => {
+      const predictions = await classifyImage(img);
+      setSuggestedTags(predictions);
+      setIsClassifying(false);
+    };
+  };
+
+  const addTag = (tag) => {
+    if (!tags.includes(tag)) {
+      setTags([...tags, tag]);
+    }
+  };
+
+  const handleSubmit = (event) => {
+    event.preventDefault();
+    // Submit the form data, including tags and image
+    console.log('Submitting pin with tags:', tags);
+  };
+
+  return (
+    <form onSubmit={handleSubmit} className="p-4 border rounded shadow-md">
+      <h2 className="text-xl font-bold mb-4">Create a New Pin</h2>
+
+      <label className="block mb-2">
+        <span className="text-gray-700">Upload Image</span>
+        <input
+          type="file"
+          accept="image/*"
+          onChange={handleFileChange}
+          className="block w-full mt-1"
+        />
+      </label>
+
+      {imagePreview && (
+        <div className="mt-4">
+          <img
+            src={imagePreview}
+            alt="Preview"
+            className="w-full h-auto rounded-md"
+          />
+        </div>
+      )}
+
+      {isClassifying && <p className="mt-2 text-blue-500">Analyzing image...</p>}
+
+      {suggestedTags.length > 0 && (
+        <div className="mt-4">
+          <h3 className="text-lg font-semibold">Suggested Tags:</h3>
+          <div className="flex flex-wrap gap-2 mt-2">
+            {suggestedTags.map((tag, index) => (
+              <button
+                key={index}
+                type="button"
+                onClick={() => addTag(tag.label)}
+                className="px-3 py-1 bg-blue-100 text-blue-700 rounded-md hover:bg-blue-200"
+              >
+                {tag.label} ({(tag.score * 100).toFixed(1)}%)
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {tags.length > 0 && (
+        <div className="mt-4">
+          <h3 className="text-lg font-semibold">Selected Tags:</h3>
+          <div className="flex flex-wrap gap-2 mt-2">
+            {tags.map((tag, index) => (
+              <span
+                key={index}
+                className="px-3 py-1 bg-green-100 text-green-700 rounded-md"
+              >
+                {tag}
+              </span>
+            ))}
+          </div>
+        </div>
+      )}
+
+      <button
+        type="submit"
+        className="mt-4 px-4 py-2 bg-green-500 text-white rounded-md hover:bg-green-600"
+      >
+        Create Pin
+      </button>
+    </form>
+  );
+};
+
+export default CreatePinForm;
+</file>
+
+<file path="client/src/lib/aiTagger.js">
+import * as mobilenet from '@tensorflow-models/mobilenet';
+import '@tensorflow/tfjs';
+
+// Keep a reference to the model so it's only loaded once.
+let model;
+
+/**
+ * Loads the MobileNet model and classifies an image element.
+ * @param {HTMLImageElement} imgElement The <img> element to classify.
+ * @returns {Promise<Array<{label: string, score: number}>>} A promise that resolves to an array of top 5 predictions.
+ */
+export async function classifyImage(imgElement) {
+  if (!model) {
+    console.log('Loading MobileNet model...');
+    model = await mobilenet.load();
+    console.log('Model loaded.');
+  }
+
+  const predictions = await model.classify(imgElement, 5); // Get top 5 predictions
+
+  // Map to the desired format for our Pin schema
+  return predictions.map(p => ({
+    label: p.className.split(',')[0], // Take the primary label
+    score: p.probability
+  }));
+}
+</file>
+
+<file path="server/config/db.js">
+const mongoose = require('mongoose');
+require('dotenv').config();
+
+const connectDB = async () => {
+  try {
+    await mongoose.connect(process.env.MONGODB_URI);
+    console.log('MongoDB connected successfully.');
+  } catch (error) {
+    console.error('MongoDB connection failed:', error.message);
+    process.exit(1);
+  }
+};
+
+module.exports = connectDB;
+</file>
+
+<file path="server/controllers/auth.controller.js">
+const bcrypt = require('bcrypt');
+const jwt = require('jsonwebtoken');
+const User = require('../models/user.model');
+
+// Register a new user
+const register = async (req, res) => {
+  try {
+    const { name, email, password } = req.body;
+
+    // Validate required fields
+    if (!name || !email || !password) {
+      return res.status(400).json({ 
+        success: false, 
+        message: 'Please provide name, email, and password' 
+      });
+    }
+
+    // Check if user already exists
+    const existingUser = await User.findOne({ email });
+    if (existingUser) {
+      return res.status(400).json({ 
+        success: false, 
+        message: 'User with this email already exists' 
+      });
+    }
+
+    // Hash the password
+    const saltRounds = 10;
+    const passwordHash = await bcrypt.hash(password, saltRounds);
+
+    // Create new user
+    const newUser = new User({
+      name,
+      email,
+      passwordHash
+    });
+
+    await newUser.save();
+
+    // Generate JWT token
+    const token = jwt.sign(
+      { id: newUser._id }, 
+      process.env.JWT_SECRET, 
+      { expiresIn: '7d' }
+    );
+
+    // Return response without password hash
+    res.status(201).json({
+      success: true,
+      message: 'User registered successfully',
+      token,
+      user: {
+        id: newUser._id,
+        name: newUser.name,
+        email: newUser.email,
+        avatarUrl: newUser.avatarUrl
+      }
+    });
+
+  } catch (error) {
+    console.error('Registration error:', error);
+    res.status(500).json({ 
+      success: false, 
+      message: 'Internal server error during registration' 
+    });
+  }
+};
+
+// Login user
+const login = async (req, res) => {
+  try {
+    const { email, password } = req.body;
+
+    // Validate required fields
+    if (!email || !password) {
+      return res.status(400).json({ 
+        success: false, 
+        message: 'Please provide email and password' 
+      });
+    }
+
+    // Find user by email
+    const user = await User.findOne({ email });
+    if (!user) {
+      return res.status(401).json({ 
+        success: false, 
+        message: 'Invalid email or password' 
+      });
+    }
+
+    // Compare passwords
+    const isPasswordValid = await bcrypt.compare(password, user.passwordHash);
+    if (!isPasswordValid) {
+      return res.status(401).json({ 
+        success: false, 
+        message: 'Invalid email or password' 
+      });
+    }
+
+    // Generate JWT token
+    const token = jwt.sign(
+      { id: user._id }, 
+      process.env.JWT_SECRET, 
+      { expiresIn: '7d' }
+    );
+
+    // Return response without password hash
+    res.status(200).json({
+      success: true,
+      message: 'Login successful',
+      token,
+      user: {
+        id: user._id,
+        name: user.name,
+        email: user.email,
+        avatarUrl: user.avatarUrl
+      }
+    });
+
+  } catch (error) {
+    console.error('Login error:', error);
+    res.status(500).json({ 
+      success: false, 
+      message: 'Internal server error during login' 
+    });
+  }
+};
+
+module.exports = {
+  register,
+  login
+};
+</file>
+
+<file path="server/controllers/boards.controller.js">
+const Board = require('../models/board.model');
+const Pin = require('../models/pin.model');
+
+// Create a new board
+const createBoard = async (req, res) => {
+  try {
+    const { title, description, dueDate } = req.body;
+    const owner = req.userId; // From auth middleware
+
+    // Validate required fields
+    if (!title) {
+      return res.status(400).json({
+        success: false,
+        message: 'Board title is required'
+      });
+    }
+
+    // Create new board
+    const newBoard = new Board({
+      title,
+      description: description || '',
+      owner,
+      dueDate: dueDate || null
+    });
+
+    await newBoard.save();
+
+    // Populate owner information
+    await newBoard.populate('owner', 'name email avatarUrl');
+
+    res.status(201).json({
+      success: true,
+      message: 'Board created successfully',
+      board: newBoard
+    });
+
+  } catch (error) {
+    console.error('Create board error:', error);
+    res.status(500).json({
+      success: false,
+      message: 'Internal server error while creating board'
+    });
+  }
+};
+
+// Get all boards for the authenticated user
+const getUserBoards = async (req, res) => {
+  try {
+    const userId = req.userId;
+
+    // Find all boards where user is owner or collaborator
+    const boards = await Board.find({
+      $or: [
+        { owner: userId },
+        { collaborators: userId }
+      ]
+    })
+    .populate('owner', 'name email avatarUrl')
+    .populate('collaborators', 'name email avatarUrl')
+    .sort({ updatedAt: -1 });
+
+    res.status(200).json({
+      success: true,
+      message: 'Boards retrieved successfully',
+      boards
+    });
+
+  } catch (error) {
+    console.error('Get user boards error:', error);
+    res.status(500).json({
+      success: false,
+      message: 'Internal server error while retrieving boards'
+    });
+  }
+};
+
+// Get a specific board by ID
+const getBoardById = async (req, res) => {
+  try {
+    const { id } = req.params;
+    const userId = req.userId;
+
+    // Find board and check if user has access
+    const board = await Board.findById(id)
+      .populate('owner', 'name email avatarUrl')
+      .populate('collaborators', 'name email avatarUrl');
+
+    if (!board) {
+      return res.status(404).json({
+        success: false,
+        message: 'Board not found'
+      });
+    }
+
+    // Check if user is owner or collaborator
+    const isOwner = board.owner._id.toString() === userId;
+    const isCollaborator = board.collaborators.some(
+      collaborator => collaborator._id.toString() === userId
+    );
+
+    if (!isOwner && !isCollaborator) {
+      return res.status(403).json({
+        success: false,
+        message: 'Access denied. You do not have permission to view this board.'
+      });
+    }
+
+    res.status(200).json({
+      success: true,
+      message: 'Board retrieved successfully',
+      board
+    });
+
+  } catch (error) {
+    console.error('Get board by ID error:', error);
+    res.status(500).json({
+      success: false,
+      message: 'Internal server error while retrieving board'
+    });
+  }
+};
+
+// Update a board
+const updateBoard = async (req, res) => {
+  try {
+    const { id } = req.params;
+    const { title, description, dueDate } = req.body;
+    const userId = req.userId;
+
+    // Find board
+    const board = await Board.findById(id);
+
+    if (!board) {
+      return res.status(404).json({
+        success: false,
+        message: 'Board not found'
+      });
+    }
+
+    // Check if user is the owner
+    if (board.owner.toString() !== userId) {
+      return res.status(403).json({
+        success: false,
+        message: 'Access denied. Only the board owner can update this board.'
+      });
+    }
+
+    // Update board fields
+    if (title !== undefined) board.title = title;
+    if (description !== undefined) board.description = description;
+    if (dueDate !== undefined) board.dueDate = dueDate;
+
+    await board.save();
+
+    // Populate and return updated board
+    await board.populate('owner', 'name email avatarUrl');
+    await board.populate('collaborators', 'name email avatarUrl');
+
+    res.status(200).json({
+      success: true,
+      message: 'Board updated successfully',
+      board
+    });
+
+  } catch (error) {
+    console.error('Update board error:', error);
+    res.status(500).json({
+      success: false,
+      message: 'Internal server error while updating board'
+    });
+  }
+};
+
+// Delete a board
+const deleteBoard = async (req, res) => {
+  try {
+    const { id } = req.params;
+    const userId = req.userId;
+
+    // Find board
+    const board = await Board.findById(id);
+
+    if (!board) {
+      return res.status(404).json({
+        success: false,
+        message: 'Board not found'
+      });
+    }
+
+    // Check if user is the owner
+    if (board.owner.toString() !== userId) {
+      return res.status(403).json({
+        success: false,
+        message: 'Access denied. Only the board owner can delete this board.'
+      });
+    }
+
+    // Delete all associated pins first
+    await Pin.deleteMany({ board: id });
+
+    // Delete the board
+    await Board.findByIdAndDelete(id);
+
+    res.status(200).json({
+      success: true,
+      message: 'Board and associated pins deleted successfully'
+    });
+
+  } catch (error) {
+    console.error('Delete board error:', error);
+    res.status(500).json({
+      success: false,
+      message: 'Internal server error while deleting board'
+    });
+  }
+};
+
+// Add a collaborator to a board
+const addCollaborator = async (req, res) => {
+  try {
+    const { id } = req.params;
+    const { userId: collaboratorId } = req.body;
+    const ownerId = req.userId;
+
+    // Validate input
+    if (!collaboratorId) {
+      return res.status(400).json({
+        success: false,
+        message: 'Collaborator user ID is required'
+      });
+    }
+
+    // Find board
+    const board = await Board.findById(id);
+
+    if (!board) {
+      return res.status(404).json({
+        success: false,
+        message: 'Board not found'
+      });
+    }
+
+    // Check if user is the owner
+    if (board.owner.toString() !== ownerId) {
+      return res.status(403).json({
+        success: false,
+        message: 'Access denied. Only the board owner can add collaborators.'
+      });
+    }
+
+    // Check if user is already a collaborator
+    if (board.collaborators.includes(collaboratorId)) {
+      return res.status(400).json({
+        success: false,
+        message: 'User is already a collaborator on this board'
+      });
+    }
+
+    // Check if trying to add owner as collaborator
+    if (board.owner.toString() === collaboratorId) {
+      return res.status(400).json({
+        success: false,
+        message: 'Board owner cannot be added as a collaborator'
+      });
+    }
+
+    // Add collaborator
+    board.collaborators.push(collaboratorId);
+    await board.save();
+
+    // Populate and return updated board
+    await board.populate('owner', 'name email avatarUrl');
+    await board.populate('collaborators', 'name email avatarUrl');
+
+    res.status(200).json({
+      success: true,
+      message: 'Collaborator added successfully',
+      board
+    });
+
+  } catch (error) {
+    console.error('Add collaborator error:', error);
+    res.status(500).json({
+      success: false,
+      message: 'Internal server error while adding collaborator'
+    });
+  }
+};
+
+module.exports = {
+  createBoard,
+  getUserBoards,
+  getBoardById,
+  updateBoard,
+  deleteBoard,
+  addCollaborator
+};
+</file>
+
+<file path="server/controllers/pins.controller.js">
+const Pin = require('../models/pin.model');
+const Board = require('../models/board.model');
+const calculateCredibility = require('../utils/credibility');
+
+// Helper function to check if user has access to a board
+const checkBoardAccess = async (boardId, userId) => {
+  const board = await Board.findById(boardId);
+  if (!board) {
+    return { hasAccess: false, error: 'Board not found' };
+  }
+
+  const isOwner = board.owner.toString() === userId;
+  const isCollaborator = board.collaborators.includes(userId);
+
+  if (!isOwner && !isCollaborator) {
+    return { hasAccess: false, error: 'Access denied. You do not have permission to access this board.' };
+  }
+
+  return { hasAccess: true, board };
+};
+
+// Create a new pin
+const createPin = async (req, res) => {
+  try {
+    const { boardId } = req.params;
+    const { title, imageUrl, sourceUrl, tags, aiTags } = req.body;
+    const userId = req.userId;
+
+    // Validate required fields
+    if (!title || !imageUrl) {
+      return res.status(400).json({
+        success: false,
+        message: 'Pin title and image URL are required'
+      });
+    }
+
+    // Check if user has access to the board
+    const accessCheck = await checkBoardAccess(boardId, userId);
+    if (!accessCheck.hasAccess) {
+      return res.status(accessCheck.error === 'Board not found' ? 404 : 403).json({
+        success: false,
+        message: accessCheck.error
+      });
+    }
+
+    // Calculate credibility score
+    const credibility = sourceUrl ? calculateCredibility(sourceUrl) : 0.5;
+
+    // Create new pin
+    const newPin = new Pin({
+      board: boardId,
+      title,
+      imageUrl,
+      sourceUrl: sourceUrl || '',
+      tags: tags || [],
+      aiTags: aiTags || [],
+      credibility
+    });
+
+    await newPin.save();
+
+    // Populate board information
+    await newPin.populate('board', 'title description owner');
+
+    res.status(201).json({
+      success: true,
+      message: 'Pin created successfully',
+      pin: newPin
+    });
+
+  } catch (error) {
+    console.error('Create pin error:', error);
+    res.status(500).json({
+      success: false,
+      message: 'Internal server error while creating pin'
+    });
+  }
+};
+
+// Get all pins for a specific board
+const getBoardPins = async (req, res) => {
+  try {
+    const { boardId } = req.params;
+    const userId = req.userId;
+
+    // Check if user has access to the board
+    const accessCheck = await checkBoardAccess(boardId, userId);
+    if (!accessCheck.hasAccess) {
+      return res.status(accessCheck.error === 'Board not found' ? 404 : 403).json({
+        success: false,
+        message: accessCheck.error
+      });
+    }
+
+    // Get all pins for the board
+    const pins = await Pin.find({ board: boardId })
+      .populate('board', 'title description owner')
+      .sort({ createdAt: -1 });
+
+    res.status(200).json({
+      success: true,
+      message: 'Pins retrieved successfully',
+      pins,
+      count: pins.length
+    });
+
+  } catch (error) {
+    console.error('Get board pins error:', error);
+    res.status(500).json({
+      success: false,
+      message: 'Internal server error while retrieving pins'
+    });
+  }
+};
+
+// Update a pin
+const updatePin = async (req, res) => {
+  try {
+    const { id } = req.params;
+    const { title, imageUrl, sourceUrl, tags, aiTags } = req.body;
+    const userId = req.userId;
+
+    // Find the pin
+    const pin = await Pin.findById(id).populate('board');
+
+    if (!pin) {
+      return res.status(404).json({
+        success: false,
+        message: 'Pin not found'
+      });
+    }
+
+    // Check if user has access to the parent board
+    const accessCheck = await checkBoardAccess(pin.board._id, userId);
+    if (!accessCheck.hasAccess) {
+      return res.status(403).json({
+        success: false,
+        message: accessCheck.error
+      });
+    }
+
+    // Update pin fields
+    if (title !== undefined) pin.title = title;
+    if (imageUrl !== undefined) pin.imageUrl = imageUrl;
+    if (sourceUrl !== undefined) {
+      pin.sourceUrl = sourceUrl;
+      pin.credibility = calculateCredibility(sourceUrl); // Recalculate credibility if sourceUrl is updated
+    }
+    if (tags !== undefined) pin.tags = tags;
+    if (aiTags !== undefined) pin.aiTags = aiTags;
+
+    await pin.save();
+
+    // Populate board information
+    await pin.populate('board', 'title description owner');
+
+    res.status(200).json({
+      success: true,
+      message: 'Pin updated successfully',
+      pin
+    });
+
+  } catch (error) {
+    console.error('Update pin error:', error);
+    res.status(500).json({
+      success: false,
+      message: 'Internal server error while updating pin'
+    });
+  }
+};
+
+// Delete a pin
+const deletePin = async (req, res) => {
+  try {
+    const { id } = req.params;
+    const userId = req.userId;
+
+    // Find the pin
+    const pin = await Pin.findById(id).populate('board');
+
+    if (!pin) {
+      return res.status(404).json({
+        success: false,
+        message: 'Pin not found'
+      });
+    }
+
+    // Check if user has access to the parent board
+    const accessCheck = await checkBoardAccess(pin.board._id, userId);
+    if (!accessCheck.hasAccess) {
+      return res.status(403).json({
+        success: false,
+        message: accessCheck.error
+      });
+    }
+
+    // Delete the pin
+    await Pin.findByIdAndDelete(id);
+
+    res.status(200).json({
+      success: true,
+      message: 'Pin deleted successfully'
+    });
+
+  } catch (error) {
+    console.error('Delete pin error:', error);
+    res.status(500).json({
+      success: false,
+      message: 'Internal server error while deleting pin'
+    });
+  }
+};
+
+// Get a specific pin by ID
+const getPinById = async (req, res) => {
+  try {
+    const { id } = req.params;
+    const userId = req.userId;
+
+    // Find the pin
+    const pin = await Pin.findById(id).populate('board', 'title description owner collaborators');
+
+    if (!pin) {
+      return res.status(404).json({
+        success: false,
+        message: 'Pin not found'
+      });
+    }
+
+    // Check if user has access to the parent board
+    const accessCheck = await checkBoardAccess(pin.board._id, userId);
+    if (!accessCheck.hasAccess) {
+      return res.status(403).json({
+        success: false,
+        message: accessCheck.error
+      });
+    }
+
+    res.status(200).json({
+      success: true,
+      message: 'Pin retrieved successfully',
+      pin
+    });
+
+  } catch (error) {
+    console.error('Get pin by ID error:', error);
+    res.status(500).json({
+      success: false,
+      message: 'Internal server error while retrieving pin'
+    });
+  }
+};
+
+module.exports = {
+  createPin,
+  getBoardPins,
+  updatePin,
+  deletePin,
+  getPinById
+};
+</file>
+
+<file path="server/middleware/auth.middleware.js">
+const jwt = require('jsonwebtoken');
+
+// Middleware to protect routes by verifying JWT token
+const protect = (req, res, next) => {
+  try {
+    // Get token from Authorization header
+    const authHeader = req.headers.authorization;
+    
+    // Check if Authorization header exists and starts with 'Bearer '
+    if (!authHeader || !authHeader.startsWith('Bearer ')) {
+      return res.status(401).json({
+        success: false,
+        message: 'Access denied. No token provided or invalid format.'
+      });
+    }
+
+    // Extract token from 'Bearer <token>'
+    const token = authHeader.substring(7); // Remove 'Bearer ' prefix
+
+    // Verify token
+    const decoded = jwt.verify(token, process.env.JWT_SECRET);
+    
+    // Attach user ID to request object
+    req.userId = decoded.id;
+    
+    // Call next middleware
+    next();
+
+  } catch (error) {
+    // Handle JWT verification errors
+    if (error.name === 'JsonWebTokenError') {
+      return res.status(401).json({
+        success: false,
+        message: 'Invalid token.'
+      });
+    } else if (error.name === 'TokenExpiredError') {
+      return res.status(401).json({
+        success: false,
+        message: 'Token expired.'
+      });
+    } else {
+      console.error('Auth middleware error:', error);
+      return res.status(401).json({
+        success: false,
+        message: 'Token verification failed.'
+      });
+    }
+  }
+};
+
+module.exports = {
+  protect
+};
+</file>
+
+<file path="server/models/board.model.js">
+const { Schema, model } = require('mongoose');
+
+const boardSchema = new Schema({
+  title: { type: String, required: true },
+  description: { type: String, default: '' },
+  owner: { type: Schema.Types.ObjectId, ref: 'User', required: true },
+  collaborators: [{ type: Schema.Types.ObjectId, ref: 'User' }],
+  // dueDate is a nice-to-have, can be optional for now.
+  dueDate: { type: Date },
+}, { timestamps: true });
+
+module.exports = model('Board', boardSchema);
+</file>
+
+<file path="server/models/message.model.js">
+const { Schema, model } = require('mongoose');
+
+const messageSchema = new Schema({
+  board: { type: Schema.Types.ObjectId, ref: 'Board', required: true },
+  author: { type: Schema.Types.ObjectId, ref: 'User', required: true },
+  text: { type: String, required: true },
+}, { timestamps: true });
+
+module.exports = model('Message', messageSchema);
+</file>
+
+<file path="server/models/pin.model.js">
+const { Schema, model } = require('mongoose');
+
+const pinSchema = new Schema({
+  board: { type: Schema.Types.ObjectId, ref: 'Board', required: true },
+  title: { type: String, required: true },
+  imageUrl: { type: String, required: true },
+  sourceUrl: { type: String, default: '' },
+  tags: [String],
+  aiTags: [{ label: String, score: Number }],
+  credibility: { type: Number, default: 0.5, min: 0, max: 1 },
+}, { timestamps: true });
+
+module.exports = model('Pin', pinSchema);
+</file>
+
+<file path="server/models/user.model.js">
+const { Schema, model } = require('mongoose');
+
+const userSchema = new Schema({
+  name: { type: String, required: true },
+  email: { type: String, unique: true, required: true },
+  passwordHash: { type: String, required: true },
+  avatarUrl: { type: String, default: '' },
+}, { timestamps: true });
+
+module.exports = model('User', userSchema);
+</file>
+
+<file path="server/routes/auth.routes.js">
+const express = require('express');
+const { register, login } = require('../controllers/auth.controller');
+
+const router = express.Router();
+
+// POST /api/auth/register
+router.post('/register', register);
+
+// POST /api/auth/login
+router.post('/login', login);
+
+module.exports = router;
+</file>
+
+<file path="server/routes/boards.routes.js">
+const express = require('express');
+const { protect } = require('../middleware/auth.middleware');
+const {
+  createBoard,
+  getUserBoards,
+  getBoardById,
+  updateBoard,
+  deleteBoard,
+  addCollaborator
+} = require('../controllers/boards.controller');
+
+const router = express.Router();
+
+// Apply protection middleware to all routes
+router.use(protect);
+
+// POST /api/boards - Create a new board
+router.post('/', createBoard);
+
+// GET /api/boards - Get all boards for authenticated user
+router.get('/', getUserBoards);
+
+// GET /api/boards/:id - Get specific board by ID
+router.get('/:id', getBoardById);
+
+// PUT /api/boards/:id - Update a board
+router.put('/:id', updateBoard);
+
+// DELETE /api/boards/:id - Delete a board
+router.delete('/:id', deleteBoard);
+
+// POST /api/boards/:id/collaborators - Add collaborator to board
+router.post('/:id/collaborators', addCollaborator);
+
+module.exports = router;
+</file>
+
+<file path="server/routes/pins.routes.js">
+const express = require('express');
+const { protect } = require('../middleware/auth.middleware');
+const {
+  createPin,
+  getBoardPins,
+  updatePin,
+  deletePin,
+  getPinById
+} = require('../controllers/pins.controller');
+
+const router = express.Router();
+
+// Apply protection middleware to all routes
+router.use(protect);
+
+// POST /api/pins/boards/:boardId/pins - Create a new pin in a specific board
+router.post('/boards/:boardId/pins', createPin);
+
+// GET /api/pins/boards/:boardId/pins - Get all pins for a specific board
+router.get('/boards/:boardId/pins', getBoardPins);
+
+// GET /api/pins/:id - Get a specific pin by ID
+router.get('/:id', getPinById);
+
+// PUT /api/pins/:id - Update a pin
+router.put('/:id', updatePin);
+
+// DELETE /api/pins/:id - Delete a pin
+router.delete('/:id', deletePin);
+
+module.exports = router;
+</file>
+
+<file path="server/utils/credibility.js">
+// A simple list of domains considered more trustworthy.
+const TRUSTED_DOMAINS = ['.edu', '.gov', 'nature.com', 'ieee.org', 'arxiv.org', 'acm.org'];
+
+/**
+ * Calculates a credibility score for a pin based on its source URL.
+ * @param {{sourceUrl: string}} pinData - An object containing the pin's source URL.
+ * @returns {number} A score between 0 and 1.
+ */
+function scoreCredibility({ sourceUrl }) {
+  if (!sourceUrl) {
+    return 0.3; // Low base score if there's no source
+  }
+
+  let score = 0.5; // Neutral base score
+
+  try {
+    const url = new URL(sourceUrl);
+
+    // Bonus for HTTPS
+    if (url.protocol === 'https:') {
+      score += 0.2;
+    }
+
+    // Bonus for trusted domains
+    if (TRUSTED_DOMAINS.some(domain => url.hostname.endsWith(domain))) {
+      score += 0.3;
+    }
+  } catch (error) {
+    // Malformed URL might indicate a less credible source.
+    score -= 0.1;
+  }
+
+  // Clamp the score between 0 and 1
+  return Math.max(0, Math.min(1, score));
+}
+
+module.exports = { scoreCredibility };
+</file>
+
+<file path="server/.env">
+NODE_ENV=development
+PORT=3001
+MONGODB_URI=mongodb://localhost:27017/insposphere
+JWT_SECRET=your_super_secure_jwt_secret_key_here_change_this_in_production
+</file>
+
+<file path="server/.env.example">
+# Environment Configuration
+NODE_ENV=development
+
+# Server Configuration
+PORT=5000
+
+# MongoDB Database
+MONGODB_URI=mongodb://localhost:27017/insposphere
+
+# JWT Secret Key (use a strong, random string in production)
+JWT_SECRET=your_super_secure_jwt_secret_key_here_change_this_in_production
+
+# CORS Settings (optional - for specific origins)
+# CORS_ORIGIN=http://localhost:3000
+</file>
+
+<file path="server/index.js">
+const express = require('express');
+const cors = require('cors');
+require('dotenv').config();
+
+// Import database connection
+const connectDB = require('./config/db');
+
+// Import routes
+const authRoutes = require('./routes/auth.routes');
+const boardRoutes = require('./routes/boards.routes');
+const pinRoutes = require('./routes/pins.routes');
+
+// Initialize Express app
+const app = express();
+
+// Connect to MongoDB
+connectDB();
+
+// Middleware
+app.use(cors());
+app.use(express.json({ limit: '10mb' }));
+app.use(express.urlencoded({ extended: false }));
+
+// Basic route
+app.get('/', (req, res) => {
+  res.json({
+    success: true,
+    message: 'InspoSphere API is running...',
+    version: '1.0.0',
+    endpoints: {
+      auth: '/api/auth',
+      boards: '/api/boards',
+      pins: '/api/pins'
+    }
+  });
+});
+
+// API Routes
+app.use('/api/auth', authRoutes);
+app.use('/api/boards', boardRoutes);
+app.use('/api/pins', pinRoutes);
+
+// Global error handler
+app.use((err, req, res, next) => {
+  console.error('Global error handler:', err);
+  res.status(500).json({
+    success: false,
+    message: 'Something went wrong!',
+    error: process.env.NODE_ENV === 'development' ? err.message : undefined
+  });
+});
+
+// Handle 404 routes
+app.use('*', (req, res) => {
+  res.status(404).json({
+    success: false,
+    message: `Route ${req.originalUrl} not found`
+  });
+});
+
+// Set port and start server
+const PORT = process.env.PORT || 5000;
+
+app.listen(PORT, () => {
+  console.log(`🚀 Server running in ${process.env.NODE_ENV || 'development'} mode on port ${PORT}`);
+  console.log(`📖 API Documentation available at http://localhost:${PORT}`);
+});
+
+// Handle unhandled promise rejections
+process.on('unhandledRejection', (err, promise) => {
+  console.log(`Unhandled Promise Rejection: ${err.message}`);
+  // Close server & exit process
+  process.exit(1);
+});
+
+module.exports = app;
+</file>
+
+<file path="server/package.json">
+{
+  "name": "insposphere-backend",
+  "version": "1.0.0",
+  "description": "Backend API for InspoSphere - A Pinterest-like collaborative board application",
+  "main": "index.js",
+  "scripts": {
+    "start": "node index.js",
+    "dev": "nodemon index.js",
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [
+    "express",
+    "mongodb",
+    "mongoose",
+    "jwt",
+    "rest-api",
+    "pinterest-clone",
+    "collaborative-boards"
+  ],
+  "author": "Your Name",
+  "license": "MIT",
+  "dependencies": {
+    "express": "^4.18.2",
+    "mongoose": "^7.5.0",
+    "jsonwebtoken": "^9.0.2",
+    "bcrypt": "^5.1.1",
+    "cors": "^2.8.5",
+    "dotenv": "^16.3.1"
+  },
+  "devDependencies": {
+    "nodemon": "^3.0.1"
+  },
+  "engines": {
+    "node": ">=14.0.0"
+  }
+}
+</file>
+
+<file path="server/README.md">
+# InspoSphere Backend API
+
+A Pinterest-like collaborative board application backend built with Node.js, Express.js, and MongoDB.
+
+## Features
+
+- User authentication with JWT
+- Complete CRUD operations for Boards and Pins
+- Collaborative boards with owner/collaborator permissions
+- RESTful API design
+- Secure password hashing with bcrypt
+- Input validation and error handling
+
+## Setup & Installation
+
+### Prerequisites
+
+- Node.js (v14+)
+- MongoDB (local or cloud instance)
+
+### Installation Steps
+
+1. **Clone and navigate to the project:**
+   ```bash
+   cd server
+   ```
+
+2. **Install dependencies:**
+   ```bash
+   npm install
+   ```
+
+3. **Environment Setup:**
+   ```bash
+   cp .env.example .env
+   ```
+   
+   Edit `.env` file with your configuration:
+   ```env
+   NODE_ENV=development
+   PORT=5000
+   MONGODB_URI=mongodb://localhost:27017/insposphere
+   JWT_SECRET=your_super_secure_jwt_secret_key_here
+   ```
+
+4. **Start the server:**
+   ```bash
+   # Development mode with auto-restart
+   npm run dev
+   
+   # Production mode
+   npm start
+   ```
+
+## API Endpoints
+
+### Authentication
+
+| Method | Endpoint | Description |
+|--------|----------|-------------|
+| POST | `/api/auth/register` | Register a new user |
+| POST | `/api/auth/login` | Login user |
+
+### Boards (Protected Routes)
+
+| Method | Endpoint | Description |
+|--------|----------|-------------|
+| POST | `/api/boards` | Create a new board |
+| GET | `/api/boards` | Get all user's boards |
+| GET | `/api/boards/:id` | Get specific board |
+| PUT | `/api/boards/:id` | Update board (owner only) |
+| DELETE | `/api/boards/:id` | Delete board (owner only) |
+| POST | `/api/boards/:id/collaborators` | Add collaborator (owner only) |
+
+### Pins (Protected Routes)
+
+| Method | Endpoint | Description |
+|--------|----------|-------------|
+| POST | `/api/pins/boards/:boardId/pins` | Create pin in board |
+| GET | `/api/pins/boards/:boardId/pins` | Get all pins in board |
+| GET | `/api/pins/:id` | Get specific pin |
+| PUT | `/api/pins/:id` | Update pin |
+| DELETE | `/api/pins/:id` | Delete pin |
+
+## Request/Response Examples
+
+### Register User
+```json
+POST /api/auth/register
+{
+  "name": "John Doe",
+  "email": "john@example.com",
+  "password": "securepassword123"
+}
+```
+
+### Create Board
+```json
+POST /api/boards
+Authorization: Bearer <token>
+{
+  "title": "My Inspiration Board",
+  "description": "Collection of design ideas",
+  "dueDate": "2024-12-31"
+}
+```
+
+### Create Pin
+```json
+POST /api/pins/boards/64f8a1b2c3d4e5f6g7h8i9j0/pins
+Authorization: Bearer <token>
+{
+  "title": "Beautiful Design",
+  "imageUrl": "https://example.com/image.jpg",
+  "sourceUrl": "https://example.com/source",
+  "tags": ["design", "inspiration"],
+  "credibility": 0.8
+}
+```
+
+## Data Models
+
+### User
+- `name`: String (required)
+- `email`: String (unique, required)
+- `passwordHash`: String (required)
+- `avatarUrl`: String (optional)
+
+### Board
+- `title`: String (required)
+- `description`: String (optional)
+- `owner`: ObjectId (User, required)
+- `collaborators`: [ObjectId] (Users)
+- `dueDate`: Date (optional)
+
+### Pin
+- `board`: ObjectId (Board, required)
+- `title`: String (required)
+- `imageUrl`: String (required)
+- `sourceUrl`: String (optional)
+- `tags`: [String]
+- `aiTags`: [{ label: String, score: Number }]
+- `credibility`: Number (0-1, default: 0.5)
+
+### Message
+- `board`: ObjectId (Board, required)
+- `author`: ObjectId (User, required)
+- `text`: String (required)
+
+## Error Handling
+
+All endpoints return consistent error responses:
+
+```json
+{
+  "success": false,
+  "message": "Error description"
+}
+```
+
+Common HTTP status codes:
+- `200`: Success
+- `201`: Created
+- `400`: Bad Request
+- `401`: Unauthorized
+- `403`: Forbidden
+- `404`: Not Found
+- `500`: Internal Server Error
+
+## Security Features
+
+- JWT-based authentication
+- Password hashing with bcrypt (salt rounds: 10)
+- Protected routes with middleware
+- Input validation
+- CORS configuration
+- Environment variable protection
+
+## Development
+
+```bash
+# Install development dependencies
+npm install
+
+# Run in development mode (auto-restart)
+npm run dev
+
+# Run in production mode
+npm start
+```
+
+## Project Structure
+
+```
+server/
+├── config/
+│   └── db.js              # Database connection
+├── controllers/
+│   ├── auth.controller.js  # Authentication logic
+│   ├── boards.controller.js # Board CRUD operations
+│   └── pins.controller.js  # Pin CRUD operations
+├── middleware/
+│   └── auth.middleware.js  # JWT verification
+├── models/
+│   ├── user.model.js      # User schema
+│   ├── board.model.js     # Board schema
+│   ├── pin.model.js       # Pin schema
+│   └── message.model.js   # Message schema
+├── routes/
+│   ├── auth.routes.js     # Auth endpoints
+│   ├── boards.routes.js   # Board endpoints
+│   └── pins.routes.js     # Pin endpoints
+├── .env.example           # Environment template
+├── index.js               # Main server file
+└── package.json           # Dependencies
+```
+</file>
+
+</files>

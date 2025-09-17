@@ -1,0 +1,26 @@
+{
+  "name": "haesh",
+  "version": "1.0.0",
+  "description": "InspoSphere - A Pinterest-like platform for collaborative boards, AI tagging, and credibility scoring.",
+  "main": "index.js",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "serve": "vite preview"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "@vitejs/plugin-react": "^5.0.2",
+    "axios": "^1.5.0",
+    "express": "^5.1.0",
+    "mongoose": "^8.18.1",
+    "react": "^18.2.0",
+    "react-dom": "^18.2.0",
+    "react-router-dom": "^6.14.1"
+  },
+  "devDependencies": {
+    "vite": "^7.1.5"
+  }
+}
