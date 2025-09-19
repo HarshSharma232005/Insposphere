@@ -3,24 +3,19 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>InspoSphere - Home</title>
+  <title>InspoSphere - Discover Your Inspiration</title>
   <link rel="stylesheet" href="css/main.css">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎨</text></svg>">
 </head>
 <body>
   <header>
     <nav class="navbar">
       <div class="nav-container">
-        <h1 class="nav-logo">InspoSphere</h1>
+        <a href="/" class="nav-logo">🎨 InspoSphere</a>
         <ul class="nav-menu">
-          <li class="nav-item">
-            <a href="/" class="nav-link">Home</a>
-          </li>
-          <li class="nav-item">
-            <a href="/boards" class="nav-link">Boards</a>
-          </li>
-          <li class="nav-item">
-            <a href="/login" class="nav-link">Login</a>
-          </li>
+          <li><a href="boards.html" class="nav-link">Browse Boards</a></li>
+          <li><a href="login.html" class="nav-link">Log in</a></li>
+          <li><a href="signup.html" class="btn btn-primary">Sign up</a></li>
         </ul>
       </div>
     </nav>
@@ -28,29 +23,61 @@
 
   <main class="main-content">
     <section class="hero">
-      <h1>Welcome to InspoSphere</h1>
-      <p>Discover, organize, and share inspiration with collaborative boards, AI tagging, and credibility scoring.</p>
+      <h1>Get your next idea</h1>
+      <p>Millions of ideas at your fingertips. Create boards, collect pins, and collaborate with others on InspoSphere.</p>
       <div class="hero-buttons">
-        <a href="/boards" class="btn btn-primary">Explore Boards</a>
-        <a href="/login" class="btn btn-secondary">Get Started</a>
+        <a href="signup.html" class="btn btn-primary">Sign up today</a>
+        <a href="boards.html" class="btn btn-secondary">Explore ideas</a>
       </div>
     </section>
 
+    <div class="search-container">
+      <input type="text" placeholder="Search for ideas..." class="search-input">
+    </div>
+
     <section class="features">
+      <div class="page-header">
+        <h2 class="page-title">Start creating today</h2>
+        <p class="page-subtitle">The best ideas come from collaboration</p>
+      </div>
       <div class="feature-grid">
         <div class="feature-card">
-          <h3>Collaborative Boards</h3>
-          <p>Create and share inspiration boards with others</p>
+          <div style="width: 60px; height: 60px; background: linear-gradient(135deg, #4a90e2, #2980b9); border-radius: 50%; margin: 0 auto 16px; display: flex; align-items: center; justify-content: center; color: white; font-size: 24px;">📌</div>
+          <h3>Create Pins</h3>
+          <p>Save ideas you love and organize them into boards. Upload images or save from the web.</p>
         </div>
         <div class="feature-card">
-          <h3>AI Tagging</h3>
-          <p>Automatic image classification and tagging</p>
+          <div style="width: 60px; height: 60px; background: linear-gradient(135deg, #4a90e2, #2980b9); border-radius: 50%; margin: 0 auto 16px; display: flex; align-items: center; justify-content: center; color: white; font-size: 24px;">📋</div>
+          <h3>Organize Boards</h3>
+          <p>Group your ideas into themed collections. Make them public or keep them private.</p>
         </div>
         <div class="feature-card">
-          <h3>Credibility Scoring</h3>
-          <p>Trust-based content evaluation system</p>
+          <div style="width: 60px; height: 60px; background: linear-gradient(135deg, #4a90e2, #2980b9); border-radius: 50%; margin: 0 auto 16px; display: flex; align-items: center; justify-content: center; color: white; font-size: 24px;">🤝</div>
+          <h3>Collaborate</h3>
+          <p>Invite friends to boards and build ideas together. Chat and share feedback in real-time.</p>
+        </div>
+        <div class="feature-card">
+          <div style="width: 60px; height: 60px; background: linear-gradient(135deg, #4a90e2, #2980b9); border-radius: 50%; margin: 0 auto 16px; display: flex; align-items: center; justify-content: center; color: white; font-size: 24px;">🔍</div>
+          <h3>Discover</h3>
+          <p>Find new ideas and inspiration from millions of users around the world.</p>
+        </div>
+        <div class="feature-card">
+          <div style="width: 60px; height: 60px; background: linear-gradient(135deg, #4a90e2, #2980b9); border-radius: 50%; margin: 0 auto 16px; display: flex; align-items: center; justify-content: center; color: white; font-size: 24px;">⚡</div>
+          <h3>Smart Credibility</h3>
+          <p>Our AI system rates content credibility to help you find the most reliable ideas.</p>
+        </div>
+        <div class="feature-card">
+          <div style="width: 60px; height: 60px; background: linear-gradient(135deg, #4a90e2, #2980b9); border-radius: 50%; margin: 0 auto 16px; display: flex; align-items: center; justify-content: center; color: white; font-size: 24px;">🎯</div>
+          <h3>Smart Tags</h3>
+          <p>Automatically tag your content for better discovery and organization.</p>
         </div>
       </div>
+    </section>
+
+    <section style="margin-top: 64px; text-align: center; padding: 48px 24px; background: #f7f7f7; border-radius: 16px;">
+      <h2 style="font-size: 36px; margin-bottom: 16px; color: #333;">Ready to get started?</h2>
+      <p style="font-size: 18px; color: #767676; margin-bottom: 32px;">Join millions of people using InspoSphere to discover new ideas</p>
+      <a href="signup.html" class="btn btn-primary" style="font-size: 18px; padding: 16px 32px;">Sign up for free</a>
     </section>
   </main>
 

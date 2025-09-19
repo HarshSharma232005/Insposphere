@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Profile - InspoSphere</title>
+    <link rel="stylesheet" href="css/main.css">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎨</text></svg>">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-container">
+            <a href="index.html" class="nav-logo">🎨 InspoSphere</a>
+            <ul class="nav-menu" id="navMenu">
+                <li><a href="index.html" class="nav-link">Home</a></li>
+                <li><a href="boards.html" class="nav-link">Boards</a></li>
+                <li><a href="profile.html" class="nav-link" style="color: #4a90e2; font-weight: 700;">Profile</a></li>
+                <li><a href="#" class="nav-link" onclick="logout()">Logout</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <main class="main-content">
+        <!-- Profile Hero Section -->
+        <div class="profile-hero">
+            <div class="profile-cover" style="background: linear-gradient(135deg, #4a90e2 0%, #2980b9 100%); height: 200px; border-radius: 16px; position: relative; margin-bottom: 60px;">
+                <div class="profile-main-info" style="position: absolute; bottom: -50px; left: 32px; display: flex; align-items: end; gap: 24px;">
+                    <div class="profile-avatar-large" style="width: 120px; height: 120px; border-radius: 50%; background: white; display: flex; align-items: center; justify-content: center; font-size: 48px; font-weight: 700; color: #4a90e2; border: 4px solid white; box-shadow: 0 4px 12px rgba(74, 144, 226, 0.2);" id="profileAvatarLarge">
+                        JD
+                    </div>
+                    <div class="profile-info" style="margin-bottom: 20px;">
+                        <h1 class="profile-name-large" style="font-size: 32px; font-weight: 700; color: #2c3e50; margin-bottom: 8px;" id="profileNameLarge">John Doe</h1>
+                        <p class="profile-username-large" style="font-size: 18px; color: #627d98; margin-bottom: 12px;" id="profileUsernameLarge">@johndoe</p>
+                        <div class="profile-stats-large" style="display: flex; gap: 32px;">
+                            <div class="stat-item">
+                                <span class="stat-number" style="font-size: 24px; font-weight: 700; color: #4a90e2; display: block;" id="profileBoardsCount">24</span>
+                                <span class="stat-label" style="font-size: 14px; color: #627d98;">Boards</span>
+                            </div>
+                            <div class="stat-item">
+                                <span class="stat-number" style="font-size: 24px; font-weight: 700; color: #4a90e2; display: block;" id="profilePinsCount">156</span>
+                                <span class="stat-label" style="font-size: 14px; color: #627d98;">Pins</span>
+                            </div>
+                            <div class="stat-item">
+                                <span class="stat-number" style="font-size: 24px; font-weight: 700; color: #4a90e2; display: block;" id="profileFollowersCount">342</span>
+                                <span class="stat-label" style="font-size: 14px; color: #627d98;">Followers</span>
+                            </div>
+                            <div class="stat-item">
+                                <span class="stat-number" style="font-size: 24px; font-weight: 700; color: #4a90e2; display: block;" id="profileFollowingCount">89</span>
+                                <span class="stat-label" style="font-size: 14px; color: #627d98;">Following</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div style="position: absolute; bottom: 20px; right: 32px;">
+                    <button class="btn btn-ghost" onclick="editProfile()" style="background: rgba(255,255,255,0.9); color: #4a90e2;">Edit Profile</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Profile Content Tabs -->
+        <div class="profile-content">
+            <div class="profile-tabs" style="display: flex; gap: 4px; background: #f8fbff; padding: 4px; border-radius: 12px; border: 1px solid #e3f2fd; margin-bottom: 32px; max-width: 600px;">
+                <button class="profile-tab active" onclick="showTab('boards')" id="boardsTab">My Boards</button>
+                <button class="profile-tab" onclick="showTab('pins')" id="pinsTab">Saved Pins</button>
+                <button class="profile-tab" onclick="showTab('activity')" id="activityTab">Activity</button>
+                <button class="profile-tab" onclick="showTab('settings')" id="settingsTab">Settings</button>
+            </div>
+
+            <!-- Boards Tab -->
+            <div class="tab-content" id="boardsContent">
+                <div class="section-header" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px;">
+                    <h2 style="font-size: 24px; font-weight: 700; color: #2c3e50;">My Boards</h2>
+                    <button class="btn btn-primary" onclick="createBoard()">+ Create Board</button>
+                </div>
+                <div class="boards-grid">
+                    <!-- Boards will be loaded here -->
+                </div>
+            </div>
+
+            <!-- Pins Tab -->
+            <div class="tab-content" id="pinsContent" style="display: none;">
+                <div class="section-header" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px;">
+                    <h2 style="font-size: 24px; font-weight: 700; color: #2c3e50;">Saved Pins</h2>
+                    <button class="btn btn-primary" onclick="uploadPin()">+ Upload Pin</button>
+                </div>
+                <div class="pins-grid">
+                    <!-- Pins will be loaded here -->
+                </div>
+            </div>
+
+            <!-- Activity Tab -->
+            <div class="tab-content" id="activityContent" style="display: none;">
+                <h2 style="font-size: 24px; font-weight: 700; color: #2c3e50; margin-bottom: 24px;">Recent Activity</h2>
+                <div class="activity-feed" style="background: white; border-radius: 16px; padding: 24px; box-shadow: 0 4px 12px rgba(74, 144, 226, 0.1); border: 1px solid #e3f2fd;">
+                    <div class="activity-item" style="padding: 16px 0; border-bottom: 1px solid #e3f2fd;">
+                        <div style="display: flex; align-items: center; gap: 12px;">
+                            <div style="width: 40px; height: 40px; border-radius: 50%; background: #4a90e2; display: flex; align-items: center; justify-content: center; color: white; font-weight: 600;">📌</div>
+                            <div>
+                                <p style="margin: 0; color: #2c3e50; font-weight: 500;">You created a new pin "Modern Web Design"</p>
+                                <p style="margin: 4px 0 0; font-size: 14px; color: #627d98;">2 hours ago</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="activity-item" style="padding: 16px 0; border-bottom: 1px solid #e3f2fd;">
+                        <div style="display: flex; align-items: center; gap: 12px;">
+                            <div style="width: 40px; height: 40px; border-radius: 50%; background: #74b9ff; display: flex; align-items: center; justify-content: center; color: white; font-weight: 600;">❤️</div>
+                            <div>
+                                <p style="margin: 0; color: #2c3e50; font-weight: 500;">Sarah liked your board "Travel Destinations"</p>
+                                <p style="margin: 4px 0 0; font-size: 14px; color: #627d98;">4 hours ago</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="activity-item" style="padding: 16px 0; border-bottom: 1px solid #e3f2fd;">
+                        <div style="display: flex; align-items: center; gap: 12px;">
+                            <div style="width: 40px; height: 40px; border-radius: 50%; background: #81ecec; display: flex; align-items: center; justify-content: center; color: white; font-weight: 600;">👥</div>
+                            <div>
+                                <p style="margin: 0; color: #2c3e50; font-weight: 500;">Mike started following you</p>
+                                <p style="margin: 4px 0 0; font-size: 14px; color: #627d98;">1 day ago</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="activity-item" style="padding: 16px 0;">
+                        <div style="display: flex; align-items: center; gap: 12px;">
+                            <div style="width: 40px; height: 40px; border-radius: 50%; background: #a29bfe; display: flex; align-items: center; justify-content: center; color: white; font-weight: 600;">📋</div>
+                            <div>
+                                <p style="margin: 0; color: #2c3e50; font-weight: 500;">You created a new board "Fitness Inspiration"</p>
+                                <p style="margin: 4px 0 0; font-size: 14px; color: #627d98;">2 days ago</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Settings Tab -->
+            <div class="tab-content" id="settingsContent" style="display: none;">
+                <h2 style="font-size: 24px; font-weight: 700; color: #2c3e50; margin-bottom: 24px;">Account Settings</h2>
+                <div class="settings-sections" style="display: grid; gap: 24px;">
+                    <!-- Profile Settings -->
+                    <div class="settings-section" style="background: white; border-radius: 16px; padding: 24px; box-shadow: 0 4px 12px rgba(74, 144, 226, 0.1); border: 1px solid #e3f2fd;">
+                        <h3 style="font-size: 18px; font-weight: 600; color: #2c3e50; margin-bottom: 16px;">Profile Information</h3>
+                        <form id="profileForm" class="settings-form">
+                            <div style="margin-bottom: 16px;">
+                                <label style="display: block; margin-bottom: 8px; font-weight: 600; color: #2c3e50; font-size: 14px;">Full Name</label>
+                                <input type="text" id="settingsName" value="John Doe" style="width: 100%; padding: 12px 16px; border: 2px solid #e3f2fd; border-radius: 12px; font-size: 16px;">
+                            </div>
+                            <div style="margin-bottom: 16px;">
+                                <label style="display: block; margin-bottom: 8px; font-weight: 600; color: #2c3e50; font-size: 14px;">Username</label>
+                                <input type="text" id="settingsUsername" value="johndoe" style="width: 100%; padding: 12px 16px; border: 2px solid #e3f2fd; border-radius: 12px; font-size: 16px;">
+                            </div>
+                            <div style="margin-bottom: 16px;">
+                                <label style="display: block; margin-bottom: 8px; font-weight: 600; color: #2c3e50; font-size: 14px;">Email</label>
+                                <input type="email" id="settingsEmail" value="john@example.com" style="width: 100%; padding: 12px 16px; border: 2px solid #e3f2fd; border-radius: 12px; font-size: 16px;">
+                            </div>
+                            <div style="margin-bottom: 16px;">
+                                <label style="display: block; margin-bottom: 8px; font-weight: 600; color: #2c3e50; font-size: 14px;">Bio</label>
+                                <textarea id="settingsBio" rows="3" placeholder="Tell us about yourself..." style="width: 100%; padding: 12px 16px; border: 2px solid #e3f2fd; border-radius: 12px; font-size: 16px; resize: vertical;">Creative professional passionate about design and innovation.</textarea>
+                            </div>
+                            <button type="button" class="btn btn-primary" onclick="saveProfile()">Save Changes</button>
+                        </form>
+                    </div>
+
+                    <!-- Privacy Settings -->
+                    <div class="settings-section" style="background: white; border-radius: 16px; padding: 24px; box-shadow: 0 4px 12px rgba(74, 144, 226, 0.1); border: 1px solid #e3f2fd;">
+                        <h3 style="font-size: 18px; font-weight: 600; color: #2c3e50; margin-bottom: 16px;">Privacy Settings</h3>
+                        <div class="setting-item" style="display: flex; justify-content: space-between; align-items: center; padding: 12px 0; border-bottom: 1px solid #e3f2fd;">
+                            <div>
+                                <p style="margin: 0; font-weight: 500; color: #2c3e50;">Public Profile</p>
+                                <p style="margin: 4px 0 0; font-size: 14px; color: #627d98;">Allow others to find and view your profile</p>
+                            </div>
+                            <label class="toggle-switch">
+                                <input type="checkbox" checked>
+                                <span class="toggle-slider"></span>
+                            </label>
+                        </div>
+                        <div class="setting-item" style="display: flex; justify-content: space-between; align-items: center; padding: 12px 0; border-bottom: 1px solid #e3f2fd;">
+                            <div>
+                                <p style="margin: 0; font-weight: 500; color: #2c3e50;">Show Activity</p>
+                                <p style="margin: 4px 0 0; font-size: 14px; color: #627d98;">Display your activity to followers</p>
+                            </div>
+                            <label class="toggle-switch">
+                                <input type="checkbox" checked>
+                                <span class="toggle-slider"></span>
+                            </label>
+                        </div>
+                        <div class="setting-item" style="display: flex; justify-content: space-between; align-items: center; padding: 12px 0;">
+                            <div>
+                                <p style="margin: 0; font-weight: 500; color: #2c3e50;">Email Notifications</p>
+                                <p style="margin: 4px 0 0; font-size: 14px; color: #627d98;">Receive email updates about your account</p>
+                            </div>
+                            <label class="toggle-switch">
+                                <input type="checkbox">
+                                <span class="toggle-slider"></span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Account Actions -->
+                    <div class="settings-section" style="background: white; border-radius: 16px; padding: 24px; box-shadow: 0 4px 12px rgba(74, 144, 226, 0.1); border: 1px solid #e3f2fd;">
+                        <h3 style="font-size: 18px; font-weight: 600; color: #2c3e50; margin-bottom: 16px;">Account Actions</h3>
+                        <div style="display: flex; gap: 12px; flex-wrap: wrap;">
+                            <button class="btn btn-ghost" onclick="changePassword()">Change Password</button>
+                            <button class="btn btn-ghost" onclick="downloadData()">Download Data</button>
+                            <button class="btn" style="background-color: #ff6b6b; color: white;" onclick="deleteAccount()">Delete Account</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script src="js/main.js"></script>
+    <script>
+        // Profile-specific JavaScript
+        function showTab(tabName) {
+            // Hide all tab content
+            document.querySelectorAll('.tab-content').forEach(tab => tab.style.display = 'none');
+            document.querySelectorAll('.profile-tab').forEach(tab => tab.classList.remove('active'));
+            
+            // Show selected tab
+            document.getElementById(tabName + 'Content').style.display = 'block';
+            document.getElementById(tabName + 'Tab').classList.add('active');
+            
+            // Load content based on tab
+            if (tabName === 'boards') {
+                loadUserBoards();
+            } else if (tabName === 'pins') {
+                loadUserPins();
+            }
+        }
+
+        function editProfile() {
+            showTab('settings');
+        }
+
+        function saveProfile() {
+            const name = document.getElementById('settingsName').value;
+            const username = document.getElementById('settingsUsername').value;
+            const email = document.getElementById('settingsEmail').value;
+            const bio = document.getElementById('settingsBio').value;
+            
+            // Update profile display
+            document.getElementById('profileNameLarge').textContent = name;
+            document.getElementById('profileUsernameLarge').textContent = '@' + username;
+            
+            alert('Profile updated successfully!');
+        }
+
+        function createBoard() {
+            alert('Create board functionality coming soon!');
+        }
+
+        function uploadPin() {
+            alert('Upload pin functionality coming soon!');
+        }
+
+        function changePassword() {
+            alert('Change password functionality coming soon!');
+        }
+
+        function downloadData() {
+            alert('Download data functionality coming soon!');
+        }
+
+        function deleteAccount() {
+            if (confirm('Are you sure you want to delete your account? This action cannot be undone.')) {
+                alert('Account deletion functionality coming soon!');
+            }
+        }
+
+        function logout() {
+            if (confirm('Are you sure you want to logout?')) {
+                localStorage.removeItem('user');
+                localStorage.removeItem('token');
+                window.location.href = 'index.html';
+            }
+        }
+
+        function loadUserBoards() {
+            // This would typically load from the server
+            const boardsContainer = document.querySelector('#boardsContent .boards-grid');
+            if (boardsContainer) {
+                boardsContainer.innerHTML = `
+                    <div class="board-card">
+                        <div class="board-card-image" style="background: linear-gradient(135deg, #4a90e2 0%, #2980b9 100%);">
+                            💡 Project Ideas
+                        </div>
+                        <div class="board-card-content">
+                            <h3>Project Ideas</h3>
+                            <p>My collection of innovative project ideas.</p>
+                            <div class="tags">
+                                <span class="tag">coding</span>
+                                <span class="tag">projects</span>
+                            </div>
+                            <a href="board-detail.html" class="btn btn-primary" style="width: 100%; margin-top: 12px;">View Board</a>
+                        </div>
+                    </div>
+                    <div class="board-card">
+                        <div class="board-card-image" style="background: linear-gradient(135deg, #74b9ff 0%, #0984e3 100%);">
+                            ✈️ Travel Dreams
+                        </div>
+                        <div class="board-card-content">
+                            <h3>Travel Destinations</h3>
+                            <p>Places I want to visit around the world.</p>
+                            <div class="tags">
+                                <span class="tag">travel</span>
+                                <span class="tag">adventure</span>
+                            </div>
+                            <a href="board-detail.html" class="btn btn-primary" style="width: 100%; margin-top: 12px;">View Board</a>
+                        </div>
+                    </div>
+                `;
+            }
+        }
+
+        function loadUserPins() {
+            const pinsContainer = document.querySelector('#pinsContent .pins-grid');
+            if (pinsContainer) {
+                pinsContainer.innerHTML = `
+                    <div class="pin-card">
+                        <img src="https://images.unsplash.com/photo-1461749280684-dccba630e2f6?w=300&h=400&fit=crop" alt="Code Editor">
+                        <div class="pin-card-content">
+                            <h3>Modern Code Editor</h3>
+                            <div class="credibility-badge high">High Credibility</div>
+                        </div>
+                    </div>
+                    <div class="pin-card">
+                        <img src="https://images.unsplash.com/photo-1555066931-4365d14bab8c?w=300&h=300&fit=crop" alt="App Development">
+                        <div class="pin-card-content">
+                            <h3>Mobile App Design</h3>
+                            <div class="credibility-badge medium">Medium Credibility</div>
+                        </div>
+                    </div>
+                `;
+            }
+        }
+
+        // Initialize profile page
+        document.addEventListener('DOMContentLoaded', function() {
+            // Check if user is logged in
+            const user = JSON.parse(localStorage.getItem('user') || '{}');
+            if (!user.name) {
+                window.location.href = 'login.html';
+                return;
+            }
+            
+            // Load user data
+            document.getElementById('profileNameLarge').textContent = user.name || 'John Doe';
+            document.getElementById('profileUsernameLarge').textContent = '@' + (user.username || 'johndoe');
+            document.getElementById('settingsName').value = user.name || 'John Doe';
+            document.getElementById('settingsEmail').value = user.email || 'john@example.com';
+            
+            // Load default tab
+            loadUserBoards();
+        });
+    </script>
+    <script src="js/profile.js"></script>
+</body>
+</html>

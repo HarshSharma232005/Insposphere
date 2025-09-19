@@ -5,49 +5,157 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Board Detail - InspoSphere</title>
     <link rel="stylesheet" href="css/main.css">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎨</text></svg>">
 </head>
 <body>
-    <header>
-        <nav class="container">
-            <h1>InspoSphere</h1>
-            <a href="login.html" class="btn-primary">Logout</a>
-        </nav>
-    </header>
-    <main class="container">
+    <nav class="navbar">
+        <div class="nav-container">
+            <a href="index.html" class="nav-logo">🎨 InspoSphere</a>
+            <ul class="nav-menu">
+                <li><a href="index.html" class="nav-link">Home</a></li>
+                <li><a href="boards.html" class="nav-link">Boards</a></li>
+                <li><a href="login.html" class="nav-link">Log in</a></li>
+                <li><a href="signup.html" class="btn btn-primary">Sign up</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <main class="main-content">
+        <div style="margin-bottom: 24px;">
+            <a href="boards.html" class="nav-link" style="color: #767676; text-decoration: none; font-size: 14px;">← Back to Boards</a>
+        </div>
+
+        <div class="page-header" style="margin-bottom: 32px;">
+            <h1 class="page-title" id="board-title">Project Ideas</h1>
+            <p class="page-subtitle">Innovative ideas for coding and creativity</p>
+        </div>
+
         <div class="board-detail">
             <section class="pins-section">
-                <h2>Board Title</h2>
+                <h2>Pins</h2>
                 <div class="pins-grid">
                     <div class="pin-card">
-                        <img src="https://picsum.photos/300/400" alt="Pin Image">
-                        <h3>Pin Title</h3>
-                        <span class="credibility-badge">High Credibility</span>
+                        <img src="https://images.unsplash.com/photo-1461749280684-dccba630e2f6?w=300&h=400&fit=crop" alt="Code Editor">
+                        <div class="pin-card-content">
+                            <h3>Code Editor Project</h3>
+                            <div class="credibility-badge high">High Credibility</div>
+                            <div class="tags">
+                                <span class="tag">coding</span>
+                                <span class="tag">web-dev</span>
+                            </div>
+                        </div>
                     </div>
+                    
                     <div class="pin-card">
-                        <img src="https://picsum.photos/300/400" alt="Pin Image">
-                        <h3>Pin Title</h3>
-                        <span class="credibility-badge">Medium Credibility</span>
+                        <img src="https://images.unsplash.com/photo-1555066931-4365d14bab8c?w=300&h=300&fit=crop" alt="App Development">
+                        <div class="pin-card-content">
+                            <h3>Mobile App Idea</h3>
+                            <div class="credibility-badge medium">Medium Credibility</div>
+                            <div class="tags">
+                                <span class="tag">mobile</span>
+                                <span class="tag">app</span>
+                            </div>
+                        </div>
                     </div>
+
                     <div class="pin-card">
-                        <img src="https://picsum.photos/300/400" alt="Pin Image">
-                        <h3>Pin Title</h3>
-                        <span class="credibility-badge">Low Credibility</span>
+                        <img src="https://images.unsplash.com/photo-1518709268805-4e9042af2176?w=300&h=450&fit=crop" alt="AI Project">
+                        <div class="pin-card-content">
+                            <h3>AI Assistant Tool</h3>
+                            <div class="credibility-badge high">High Credibility</div>
+                            <div class="tags">
+                                <span class="tag">ai</span>
+                                <span class="tag">machine-learning</span>
+                            </div>
+                        </div>
                     </div>
-                    <!-- Add more pin cards as needed -->
+
+                    <div class="pin-card">
+                        <img src="https://images.unsplash.com/photo-1460925895917-afdab827c52f?w=300&h=350&fit=crop" alt="Data Visualization">
+                        <div class="pin-card-content">
+                            <h3>Data Dashboard</h3>
+                            <div class="credibility-badge high">High Credibility</div>
+                            <div class="tags">
+                                <span class="tag">data</span>
+                                <span class="tag">visualization</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="pin-card">
+                        <img src="https://images.unsplash.com/photo-1504639725590-34d0984388bd?w=300&h=400&fit=crop" alt="Startup Idea">
+                        <div class="pin-card-content">
+                            <h3>Tech Startup Concept</h3>
+                            <div class="credibility-badge medium">Medium Credibility</div>
+                            <div class="tags">
+                                <span class="tag">startup</span>
+                                <span class="tag">business</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="pin-card">
+                        <img src="https://images.unsplash.com/photo-1551650975-87deedd944c3?w=300&h=320&fit=crop" alt="Web Design">
+                        <div class="pin-card-content">
+                            <h3>Modern Web Design</h3>
+                            <div class="credibility-badge high">High Credibility</div>
+                            <div class="tags">
+                                <span class="tag">design</span>
+                                <span class="tag">ui-ux</span>
+                            </div>
+                        </div>
+                    </div>
                 </div>
             </section>
+
             <section class="chat-section">
-                <h2>Chat</h2>
-                <div class="chat-window">
-                    <p><strong>User1:</strong> This is a great idea!</p>
-                    <p><strong>User2:</strong> I agree, let's do it!</p>
-                    <!-- Add more chat messages as needed -->
+                <h2>Board Chat</h2>
+                <div class="chat-window" id="chat-messages">
+                    <div style="padding: 8px 0; border-bottom: 1px solid #e3f2fd;">
+                        <strong style="color: #4a90e2;">Sarah:</strong> 
+                        <span style="color: #2c3e50; margin-left: 8px;">This AI assistant idea looks promising! 🚀</span>
+                        <div style="font-size: 11px; color: #627d98; margin-top: 4px;">2 hours ago</div>
+                    </div>
+                    <div style="padding: 8px 0; border-bottom: 1px solid #e3f2fd;">
+                        <strong style="color: #4a90e2;">Mike:</strong> 
+                        <span style="color: #2c3e50; margin-left: 8px;">I love the data dashboard concept. Could be great for analytics.</span>
+                        <div style="font-size: 11px; color: #627d98; margin-top: 4px;">1 hour ago</div>
+                    </div>
+                    <div style="padding: 8px 0;">
+                        <strong style="color: #4a90e2;">Emma:</strong> 
+                        <span style="color: #2c3e50; margin-left: 8px;">Anyone want to collaborate on the web design project?</span>
+                        <div style="font-size: 11px; color: #627d98; margin-top: 4px;">30 minutes ago</div>
+                    </div>
                 </div>
-                <form class="chat-form">
-                    <input type="text" placeholder="Type a message...">
-                    <button type="submit" class="btn-primary">Send</button>
+                <form class="chat-form" onsubmit="return false;">
+                    <input type="text" placeholder="Add a comment..." style="flex: 1; padding: 12px; border: 1px solid #e1e1e1; border-radius: 20px; font-size: 14px;">
+                    <button type="submit" class="btn btn-primary" style="border-radius: 20px; padding: 12px 20px;">Send</button>
                 </form>
+
+                <div style="margin-top: 20px; padding-top: 20px; border-top: 1px solid #e3f2fd;">
+                    <h3 style="font-size: 16px; margin-bottom: 12px; color: #2c3e50;">Board Contributors</h3>
+                    <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+                        <div style="display: flex; align-items: center; background: #f8fbff; padding: 6px 12px; border-radius: 16px; font-size: 13px;">
+                            <div style="width: 24px; height: 24px; background: #4a90e2; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: white; font-size: 10px; margin-right: 6px;">S</div>
+                            Sarah
+                        </div>
+                        <div style="display: flex; align-items: center; background: #f8fbff; padding: 6px 12px; border-radius: 16px; font-size: 13px;">
+                            <div style="width: 24px; height: 24px; background: #74b9ff; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: white; font-size: 10px; margin-right: 6px;">M</div>
+                            Mike
+                        </div>
+                        <div style="display: flex; align-items: center; background: #f8fbff; padding: 6px 12px; border-radius: 16px; font-size: 13px;">
+                            <div style="width: 24px; height: 24px; background: #81ecec; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: white; font-size: 10px; margin-right: 6px;">E</div>
+                            Emma
+                        </div>
+                    </div>
+                </div>
             </section>
+        </div>
+    </main>
+
+    <script src="js/main.js"></script>
+</body>
+</html>
         </div>
     </main>
 

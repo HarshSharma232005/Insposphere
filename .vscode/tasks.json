@@ -2,67 +2,21 @@
 	"version": "2.0.0",
 	"tasks": [
 		{
-			"label": "Run Vite Development Server",
+			"label": "Start InspoSphere Server",
 			"type": "shell",
-			"command": "npm run dev",
-			"args": [],
+			"command": "node",
+			"args": ["server/app.js"],
 			"isBackground": true,
 			"problemMatcher": [],
-			"group": "build"
-		},
-		{
-			"label": "Run Vite Development Server",
-			"type": "shell",
-			"command": "npm run dev",
-			"args": [],
-			"isBackground": true,
-			"problemMatcher": [],
-			"group": "build"
-		},
-		{
-			"label": "Run Vite Development Server",
-			"type": "shell",
-			"command": "npm run dev",
-			"args": [],
-			"isBackground": true,
-			"problemMatcher": [],
-			"group": "build"
-		},
-		{
-			"label": "Run Vite Development Server",
-			"type": "shell",
-			"command": "npm run dev",
-			"args": [],
-			"isBackground": true,
-			"problemMatcher": [],
-			"group": "build"
-		},
-		{
-			"label": "Run Vite Development Server",
-			"type": "shell",
-			"command": "npm run dev",
-			"args": [],
-			"isBackground": true,
-			"problemMatcher": [],
-			"group": "build"
-		},
-		{
-			"label": "Run Vite Development Server",
-			"type": "shell",
-			"command": "npm run dev",
-			"args": [],
-			"isBackground": true,
-			"problemMatcher": [],
-			"group": "build"
-		},
-		{
-			"label": "Run Node.js Server",
-			"type": "shell",
-			"command": "node server/app.js",
-			"args": [],
-			"isBackground": true,
-			"problemMatcher": [],
-			"group": "build"
+			"group": "build",
+			"presentation": {
+				"echo": true,
+				"reveal": "always",
+				"focus": false,
+				"panel": "new",
+				"showReuseMessage": true,
+				"clear": false
+			}
 		}
 	]
 }
