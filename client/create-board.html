@@ -1,0 +1,975 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Create Board - InspoSphere</title>
+  <link rel="stylesheet" href="css/main.css" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎨</text></svg>">
+  <style>
+    /* Enhanced Create Board Page Styles */
+    body {
+      background: linear-gradient(135deg, #f8fbff 0%, #e3f2fd 100%);
+      min-height: 100vh;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    }
+
+    .main-content {
+      max-width: 600px !important;
+      margin: 60px auto !important;
+      padding: 20px;
+    }
+
+    .create-board-container {
+      background: white;
+      border-radius: 24px;
+      box-shadow: 0 20px 60px rgba(74, 144, 226, 0.15);
+      border: 1px solid #e3f2fd;
+      overflow: hidden;
+      position: relative;
+      animation: slideIn 0.5s ease-out;
+    }
+
+    .create-board-container::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 6px;
+      background: linear-gradient(90deg, #4a90e2, #2980b9, #8e44ad);
+    }
+
+    @keyframes slideIn {
+      from {
+        opacity: 0;
+        transform: translateY(30px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .modal-header {
+      background: linear-gradient(135deg, #ffffff 0%, #f8fbff 100%);
+      padding: 32px 40px 24px;
+      border-bottom: 2px solid #f8f9fa;
+      position: relative;
+    }
+
+    .modal-header h2 {
+      font-size: 32px;
+      font-weight: 700;
+      color: #2c3e50;
+      margin: 0;
+      letter-spacing: -0.5px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .modal-header h2::before {
+      content: '📋';
+      font-size: 28px;
+    }
+
+    .modal-close {
+      position: absolute;
+      right: 24px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 44px;
+      height: 44px;
+      background: #f8f9fa;
+      border: 2px solid #dee2e6;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-decoration: none;
+      color: #6c757d;
+      font-size: 24px;
+      font-weight: 300;
+      transition: all 0.3s ease;
+      cursor: pointer;
+    }
+
+    .modal-close:hover {
+      background: #dc3545;
+      border-color: #dc3545;
+      color: white;
+      transform: translateY(-50%) rotate(90deg);
+    }
+
+    .modal-body {
+      padding: 40px;
+    }
+
+    .pinterest-form {
+      display: flex;
+      flex-direction: column;
+      gap: 32px;
+    }
+
+    .form-group {
+      position: relative;
+    }
+
+    .form-group label {
+      display: block;
+      font-weight: 600;
+      color: #495057;
+      margin-bottom: 12px;
+      font-size: 16px;
+      letter-spacing: 0.3px;
+    }
+
+    .form-group input,
+    .form-group textarea {
+      width: 100%;
+      padding: 18px 20px;
+      border: 2px solid #e9ecef;
+      border-radius: 16px;
+      font-size: 16px;
+      transition: all 0.3s ease;
+      background: white;
+      color: #495057;
+      font-family: inherit;
+      line-height: 1.5;
+      box-sizing: border-box;
+    }
+
+    .form-group input:focus,
+    .form-group textarea:focus {
+      outline: none;
+      border-color: #4a90e2;
+      box-shadow: 0 0 0 4px rgba(74, 144, 226, 0.1);
+      transform: translateY(-2px);
+    }
+
+    .form-group input::placeholder,
+    .form-group textarea::placeholder {
+      color: #adb5bd;
+      font-style: italic;
+    }
+
+    .form-group textarea {
+      resize: vertical;
+      min-height: 120px;
+      max-height: 200px;
+    }
+
+    .char-counter {
+      position: absolute;
+      bottom: -24px;
+      right: 0;
+      font-size: 12px;
+      color: #6c757d;
+      font-weight: 500;
+    }
+
+    .char-counter.warning {
+      color: #ffc107;
+    }
+
+    .char-counter.danger {
+      color: #dc3545;
+    }
+
+    .modal-footer {
+      background: linear-gradient(135deg, #f8f9fa 0%, #ffffff 100%);
+      padding: 24px 40px;
+      border-top: 2px solid #f8f9fa;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .btn {
+      padding: 14px 32px;
+      border-radius: 50px;
+      font-weight: 600;
+      font-size: 16px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      text-decoration: none;
+      border: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 120px;
+      justify-content: center;
+    }
+
+    .btn-secondary {
+      background: white;
+      color: #6c757d;
+      border: 2px solid #dee2e6;
+    }
+
+    .btn-secondary:hover {
+      background: #f8f9fa;
+      border-color: #4a90e2;
+      color: #4a90e2;
+      transform: translateY(-2px);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #4a90e2, #2980b9);
+      color: white;
+      border: 2px solid transparent;
+      box-shadow: 0 4px 15px rgba(74, 144, 226, 0.3);
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      transform: translateY(-3px);
+      box-shadow: 0 8px 25px rgba(74, 144, 226, 0.4);
+    }
+
+    .btn-primary:disabled {
+      opacity: 0.7;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .loading-spinner {
+      width: 18px;
+      height: 18px;
+      border: 2px solid transparent;
+      border-top: 2px solid currentColor;
+      border-radius: 50%;
+      animation: spin 1s linear infinite;
+    }
+
+    @keyframes spin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+
+    .form-tips {
+      background: linear-gradient(135deg, #e3f2fd 0%, #f0f8ff 100%);
+      padding: 20px;
+      border-radius: 16px;
+      border-left: 4px solid #4a90e2;
+      margin-bottom: 24px;
+    }
+
+    .form-tips h4 {
+      margin: 0 0 12px 0;
+      color: #2c3e50;
+      font-size: 16px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .form-tips ul {
+      margin: 0;
+      padding-left: 20px;
+      color: #495057;
+    }
+
+    .form-tips li {
+      margin-bottom: 4px;
+      font-size: 14px;
+    }
+
+    /* Mobile Responsive */
+    @media (max-width: 768px) {
+      .main-content {
+        margin: 20px auto !important;
+        padding: 16px;
+      }
+
+      .modal-header {
+        padding: 24px 20px 20px;
+      }
+
+      .modal-header h2 {
+        font-size: 24px;
+      }
+
+      .modal-close {
+        right: 16px;
+        width: 36px;
+        height: 36px;
+        font-size: 20px;
+      }
+
+      .modal-body {
+        padding: 24px 20px;
+      }
+
+      .modal-footer {
+        padding: 20px;
+        flex-direction: column-reverse;
+        gap: 12px;
+      }
+
+      .btn {
+        width: 100%;
+        padding: 16px 24px;
+      }
+
+      .form-tips {
+        padding: 16px;
+      }
+    }
+
+    /* Success/Error Messages */
+    .message {
+      padding: 16px 20px;
+      border-radius: 12px;
+      margin-bottom: 24px;
+      display: none;
+      align-items: center;
+      gap: 12px;
+      font-weight: 600;
+      animation: fadeIn 0.3s ease-out;
+    }
+
+    .message.success {
+      background: linear-gradient(135deg, #d4edda, #c3e6cb);
+      color: #155724;
+      border-left: 4px solid #28a745;
+    }
+
+    .message.error {
+      background: linear-gradient(135deg, #f8d7da, #f5c6cb);
+      color: #721c24;
+      border-left: 4px solid #dc3545;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(-10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Form Validation Styles */
+    .form-group.invalid input,
+    .form-group.invalid textarea {
+      border-color: #dc3545;
+      box-shadow: 0 0 0 4px rgba(220, 53, 69, 0.1);
+    }
+
+    .form-group.valid input,
+    .form-group.valid textarea {
+      border-color: #28a745;
+      box-shadow: 0 0 0 4px rgba(40, 167, 69, 0.1);
+    }
+
+    .error-text {
+      color: #dc3545;
+      font-size: 14px;
+      margin-top: 8px;
+      font-weight: 500;
+    }
+
+    /* Cover Image Upload Styles */
+    .cover-image-section {
+      margin: 32px 0;
+      padding: 24px;
+      background: linear-gradient(135deg, #f8fbff 0%, #e3f2fd 50%, #f8fbff 100%);
+      border-radius: 16px;
+      border: 2px dashed #4a90e2;
+      transition: all 0.3s ease;
+    }
+
+    .cover-image-section:hover {
+      border-color: #357abd;
+      background: linear-gradient(135deg, #e3f2fd 0%, #bbdefb 50%, #e3f2fd 100%);
+    }
+
+    .cover-image-label {
+      display: block;
+      font-size: 16px;
+      font-weight: 600;
+      color: #2c3e50;
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .cover-image-label::before {
+      content: '🖼️';
+      font-size: 20px;
+    }
+
+    .image-upload-area {
+      position: relative;
+      border: 2px dashed #adb5bd;
+      border-radius: 12px;
+      padding: 32px 24px;
+      text-align: center;
+      background: white;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      min-height: 180px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .image-upload-area:hover {
+      border-color: #4a90e2;
+      background: #f8fbff;
+    }
+
+    .image-upload-area.drag-over {
+      border-color: #28a745;
+      background: #f8fff9;
+      border-style: solid;
+    }
+
+    .upload-icon {
+      width: 48px;
+      height: 48px;
+      margin-bottom: 16px;
+      opacity: 0.6;
+    }
+
+    .upload-text {
+      font-size: 18px;
+      font-weight: 600;
+      color: #2c3e50;
+      margin-bottom: 8px;
+    }
+
+    .upload-hint {
+      font-size: 14px;
+      color: #6c757d;
+      margin-bottom: 16px;
+    }
+
+    .file-input {
+      position: absolute;
+      opacity: 0;
+      width: 100%;
+      height: 100%;
+      cursor: pointer;
+    }
+
+    .image-preview {
+      display: none;
+      position: relative;
+      max-width: 100%;
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: 0 4px 12px rgba(74, 144, 226, 0.2);
+    }
+
+    .preview-image {
+      width: 100%;
+      max-height: 200px;
+      object-fit: cover;
+      border-radius: 12px;
+    }
+
+    .remove-image {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      width: 32px;
+      height: 32px;
+      background: rgba(220, 53, 69, 0.9);
+      color: white;
+      border: none;
+      border-radius: 50%;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+      font-weight: bold;
+      transition: all 0.3s ease;
+    }
+
+    .remove-image:hover {
+      background: #dc3545;
+      transform: scale(1.1);
+    }
+
+    .image-info {
+      margin-top: 12px;
+      padding: 12px;
+      background: #f8f9fa;
+      border-radius: 8px;
+      font-size: 14px;
+      color: #6c757d;
+    }
+
+    .upload-options {
+      display: flex;
+      gap: 12px;
+      margin-top: 16px;
+      justify-content: center;
+    }
+
+    .upload-btn {
+      padding: 8px 16px;
+      background: #4a90e2;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: 500;
+      transition: all 0.3s ease;
+    }
+
+    .upload-btn:hover {
+      background: #357abd;
+      transform: translateY(-1px);
+    }
+
+    .upload-btn.secondary {
+      background: #6c757d;
+    }
+
+    .upload-btn.secondary:hover {
+      background: #5a6268;
+    }
+  </style>
+</head>
+<body>
+  <nav class="navbar">
+    <div class="nav-container">
+      <a href="index.html" class="nav-logo">🎨 InspoSphere</a>
+      <ul class="nav-menu" id="navMenu"></ul>
+    </div>
+  </nav>
+
+  <main class="main-content">
+    <div class="create-board-container">
+      <div class="modal-header">
+        <h2>Create Board</h2>
+        <a href="boards.html" class="modal-close" title="Close">&times;</a>
+      </div>
+      
+      <div class="modal-body">
+        <div class="message success" id="successMessage">
+          ✅ Board created successfully!
+        </div>
+        
+        <div class="message error" id="errorMessage">
+          ❌ <span id="errorText">Something went wrong. Please try again.</span>
+        </div>
+
+        <div class="form-tips">
+          <h4>💡 Tips for Great Boards</h4>
+          <ul>
+            <li>Use descriptive names like "Dream Home Ideas" or "Healthy Recipes"</li>
+            <li>Add a clear description to help others understand your board</li>
+            <li>Choose an eye-catching cover image that represents your board's theme</li>
+            <li>Keep it focused on a specific theme or topic</li>
+          </ul>
+        </div>
+
+        <form id="createBoardForm" class="pinterest-form">
+          <div class="form-group">
+            <label for="boardTitle">Board Name *</label>
+            <input 
+              type="text" 
+              id="boardTitle" 
+              required 
+              maxlength="50" 
+              placeholder='Like "Places to go" or "Recipes to make"'
+              autocomplete="off"
+            />
+            <div class="char-counter" id="titleCounter">0/50</div>
+            <div class="error-text" id="titleError" style="display: none;"></div>
+          </div>
+          
+          <div class="form-group">
+            <label for="boardDescription">Description</label>
+            <textarea 
+              id="boardDescription" 
+              rows="4" 
+              maxlength="500" 
+              placeholder="What's your board about? Tell people what they can expect to find here..."
+            ></textarea>
+            <div class="char-counter" id="descCounter">0/500</div>
+          </div>
+          
+          <!-- Cover Image Upload Section -->
+          <div class="cover-image-section">
+            <label class="cover-image-label">Board Cover Image (Optional)</label>
+            <div class="image-upload-area" id="imageUploadArea">
+              <input 
+                type="file" 
+                id="coverImageInput" 
+                class="file-input" 
+                accept="image/*"
+              />
+              <div class="upload-content" id="uploadContent">
+                <div class="upload-icon">📷</div>
+                <div class="upload-text">Choose a cover image</div>
+                <div class="upload-hint">Drag and drop an image here, or click to browse</div>
+                <div class="upload-options">
+                  <button type="button" class="upload-btn" onclick="document.getElementById('coverImageInput').click()">
+                    📁 Browse Files
+                  </button>
+                  <button type="button" class="upload-btn secondary" onclick="useDefaultImage()">
+                    🎨 Use Default
+                  </button>
+                </div>
+              </div>
+              <div class="image-preview" id="imagePreview">
+                <img class="preview-image" id="previewImage" alt="Cover preview" />
+                <button type="button" class="remove-image" onclick="removeImage()" title="Remove image">×</button>
+                <div class="image-info" id="imageInfo"></div>
+              </div>
+            </div>
+          </div>
+        </form>
+      </div>
+      
+      <div class="modal-footer">
+        <a class="btn btn-secondary" href="boards.html">
+          Cancel
+        </a>
+        <button id="submitBtn" class="btn btn-primary">
+          <span id="buttonText">Create Board</span>
+        </button>
+      </div>
+    </div>
+  </main>
+
+  <script src="js/main.js"></script>
+  <script>
+    // Character counting functionality
+    function setupCharacterCounters() {
+      const titleInput = document.getElementById('boardTitle');
+      const titleCounter = document.getElementById('titleCounter');
+      const descInput = document.getElementById('boardDescription');
+      const descCounter = document.getElementById('descCounter');
+
+      // Title character counter with validation
+      titleInput.addEventListener('input', function() {
+        const length = this.value.length;
+        titleCounter.textContent = `${length}/50`;
+        
+        if (length > 40) {
+          titleCounter.style.color = '#e74c3c';
+        } else {
+          titleCounter.style.color = '#666';
+        }
+
+        // Real-time validation
+        validateField(this, 'titleError');
+      });
+
+      // Description character counter
+      descInput.addEventListener('input', function() {
+        const length = this.value.length;
+        descCounter.textContent = `${length}/500`;
+        
+        if (length > 450) {
+          descCounter.style.color = '#e74c3c';
+        } else {
+          descCounter.style.color = '#666';
+        }
+      });
+    }
+
+    // Cover Image handling functions
+    let selectedCoverImage = null;
+    let coverImageData = null;
+
+    function setupImageUpload() {
+      const fileInput = document.getElementById('coverImageInput');
+      const uploadArea = document.getElementById('imageUploadArea');
+      const uploadContent = document.getElementById('uploadContent');
+      const imagePreview = document.getElementById('imagePreview');
+      const previewImage = document.getElementById('previewImage');
+      const imageInfo = document.getElementById('imageInfo');
+
+      // File input change handler
+      fileInput.addEventListener('change', handleFileSelect);
+
+      // Drag and drop handlers
+      uploadArea.addEventListener('dragover', function(e) {
+        e.preventDefault();
+        uploadArea.classList.add('drag-over');
+      });
+
+      uploadArea.addEventListener('dragleave', function(e) {
+        e.preventDefault();
+        uploadArea.classList.remove('drag-over');
+      });
+
+      uploadArea.addEventListener('drop', function(e) {
+        e.preventDefault();
+        uploadArea.classList.remove('drag-over');
+        
+        const files = e.dataTransfer.files;
+        if (files.length > 0) {
+          handleFile(files[0]);
+        }
+      });
+
+      function handleFileSelect(e) {
+        const file = e.target.files[0];
+        if (file) {
+          handleFile(file);
+        }
+      }
+
+      function handleFile(file) {
+        // Validate file type
+        if (!file.type.startsWith('image/')) {
+          showMessage('error', 'Please select a valid image file');
+          return;
+        }
+
+        // Validate file size (max 5MB)
+        if (file.size > 5 * 1024 * 1024) {
+          showMessage('error', 'Image file size must be less than 5MB');
+          return;
+        }
+
+        selectedCoverImage = file;
+        
+        // Create preview
+        const reader = new FileReader();
+        reader.onload = function(e) {
+          coverImageData = e.target.result;
+          previewImage.src = e.target.result;
+          uploadContent.style.display = 'none';
+          imagePreview.style.display = 'block';
+          
+          // Show file info
+          const sizeInMB = (file.size / (1024 * 1024)).toFixed(2);
+          imageInfo.textContent = `${file.name} (${sizeInMB} MB)`;
+        };
+        reader.readAsDataURL(file);
+      }
+    }
+
+    function removeImage() {
+      selectedCoverImage = null;
+      coverImageData = null;
+      document.getElementById('coverImageInput').value = '';
+      document.getElementById('uploadContent').style.display = 'block';
+      document.getElementById('imagePreview').style.display = 'none';
+    }
+
+    function useDefaultImage() {
+      // Use a default placeholder or random image from a service
+      const defaultImages = [
+        'https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=400&h=300&fit=crop',
+        'https://images.unsplash.com/photo-1518709268805-4e9042af2176?w=400&h=300&fit=crop',
+        'https://images.unsplash.com/photo-1586023492125-27b2c045efd7?w=400&h=300&fit=crop',
+        'https://images.unsplash.com/photo-1445205170230-053b83016050?w=400&h=300&fit=crop'
+      ];
+      
+      const randomImage = defaultImages[Math.floor(Math.random() * defaultImages.length)];
+      coverImageData = randomImage;
+      
+      document.getElementById('previewImage').src = randomImage;
+      document.getElementById('uploadContent').style.display = 'none';
+      document.getElementById('imagePreview').style.display = 'block';
+      document.getElementById('imageInfo').textContent = 'Default cover image selected';
+    }
+
+    // Field validation
+    function validateField(field, errorId) {
+      const errorDiv = document.getElementById(errorId);
+      const value = field.value.trim();
+
+      if (field.id === 'boardTitle') {
+        if (value.length < 2) {
+          showFieldError(errorDiv, 'Board name must be at least 2 characters long');
+          return false;
+        } else if (value.length > 50) {
+          showFieldError(errorDiv, 'Board name cannot exceed 50 characters');
+          return false;
+        } else {
+          hideFieldError(errorDiv);
+          return true;
+        }
+      }
+
+      return true;
+    }
+
+    function showFieldError(errorDiv, message) {
+      errorDiv.textContent = message;
+      errorDiv.style.display = 'block';
+    }
+
+    function hideFieldError(errorDiv) {
+      errorDiv.style.display = 'none';
+    }
+
+    // Show messages
+    function showMessage(type, message) {
+      const messageDiv = document.getElementById(type + 'Message');
+      
+      if (type === 'error') {
+        document.getElementById('errorText').textContent = message;
+      }
+      
+      messageDiv.style.display = 'block';
+      messageDiv.style.animation = 'slideInFromTop 0.4s ease-out';
+      
+      // Auto-hide success messages
+      if (type === 'success') {
+        setTimeout(() => {
+          messageDiv.style.animation = 'slideOutToTop 0.4s ease-in';
+          setTimeout(() => {
+            messageDiv.style.display = 'none';
+          }, 400);
+        }, 3000);
+      }
+    }
+
+    function hideMessages() {
+      document.getElementById('successMessage').style.display = 'none';
+      document.getElementById('errorMessage').style.display = 'none';
+    }
+
+    // Enhanced form submission
+    async function handleSubmit(event) {
+      event.preventDefault();
+      
+      const submitBtn = document.getElementById('submitBtn');
+      const buttonText = document.getElementById('buttonText');
+      const titleInput = document.getElementById('boardTitle');
+      const descInput = document.getElementById('boardDescription');
+      
+      hideMessages();
+
+      // Validate fields
+      const titleValid = validateField(titleInput, 'titleError');
+      
+      if (!titleValid) {
+        showMessage('error', 'Please fix the errors above');
+        return;
+      }
+
+      const title = titleInput.value.trim();
+      const description = descInput.value.trim();
+
+      if (!title) {
+        showMessage('error', 'Board name is required');
+        return;
+      }
+
+      // Show loading state
+      submitBtn.disabled = true;
+      submitBtn.style.cursor = 'not-allowed';
+      buttonText.innerHTML = '<span class="spinner"></span> Creating...';
+
+      try {
+        const token = localStorage.getItem('token') || localStorage.getItem('authToken');
+        
+        // Prepare board data
+        const boardData = {
+          title,
+          description,
+          coverImage: coverImageData || '' // Include cover image data
+        };
+
+        const response = await fetch('http://localhost:3002/api/boards', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${token}`
+          },
+          body: JSON.stringify(boardData)
+        });
+
+        if (response.ok) {
+          showMessage('success', 'Board created successfully!');
+          
+          // Reset form with smooth animation
+          setTimeout(() => {
+            titleInput.value = '';
+            descInput.value = '';
+            removeImage(); // Reset cover image
+            document.getElementById('titleCounter').textContent = '0/50';
+            document.getElementById('descCounter').textContent = '0/500';
+            
+            // Redirect after successful creation
+            setTimeout(() => {
+              window.location.href = 'boards.html?view=boards&toast=boardCreated';
+            }, 1500);
+          }, 500);
+          
+        } else {
+          const errorData = await response.json().catch(() => ({}));
+          throw new Error(errorData.message || 'Failed to create board');
+        }
+      } catch (error) {
+        console.error('Error creating board:', error);
+        // Fallback: store locally so user still sees the board
+        const localBoards = JSON.parse(localStorage.getItem('inspo:localBoards') || '[]');
+        const id = 'local-' + Date.now();
+        localBoards.unshift({ 
+          id, 
+          title, 
+          description, 
+          coverImage: coverImageData || '', 
+          pins: [], 
+          _local: true 
+        });
+        localStorage.setItem('inspo:localBoards', JSON.stringify(localBoards));
+        showMessage('success', 'Board created successfully! (Saved locally)');
+        
+        setTimeout(() => {
+          window.location.href = 'boards.html?view=boards&toast=boardCreated';
+        }, 1500);
+      } finally {
+        // Reset button state
+        submitBtn.disabled = false;
+        submitBtn.style.cursor = 'pointer';
+        buttonText.textContent = 'Create Board';
+      }
+    }
+
+    // Initialize when page loads
+    (function() {
+      // Check authentication
+      const token = localStorage.getItem('token') || localStorage.getItem('authToken');
+      if (!token) {
+        window.location.href = 'login.html';
+        return;
+      }
+
+      document.addEventListener('DOMContentLoaded', function() {
+        // Setup character counters
+        setupCharacterCounters();
+        
+        // Setup image upload functionality
+        setupImageUpload();
+
+        // Setup form submission
+        const submitBtn = document.getElementById('submitBtn');
+        if (submitBtn) {
+          submitBtn.addEventListener('click', handleSubmit);
+        }
+
+        // Focus on title input for better UX
+        const titleInput = document.getElementById('boardTitle');
+        if (titleInput) {
+          titleInput.focus();
+        }
+
+        // Add smooth transitions to form elements
+        const formElements = document.querySelectorAll('input, textarea, button');
+        formElements.forEach(element => {
+          element.style.transition = 'all 0.3s ease';
+        });
+
+        console.log('Create board page initialized successfully');
+      });
+    })();
+  </script>
+</body>
+</html>

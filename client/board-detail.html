@@ -6,6 +6,661 @@
     <title>Board Detail - InspoSphere</title>
     <link rel="stylesheet" href="css/main.css">
     <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎨</text></svg>">
+    
+    <style>
+        /* Enhanced Board Detail Page Styles */
+        body {
+            background: linear-gradient(135deg, #f8fbff 0%, #e3f2fd 30%, #bbdefb 70%, #e3f2fd 100%);
+            min-height: 100vh;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+        }
+
+        .main-content {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+            position: relative;
+        }
+
+        /* Enhanced Back Button */
+        .back-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            color: #4a90e2 !important;
+            text-decoration: none !important;
+            font-size: 15px;
+            font-weight: 600;
+            padding: 12px 20px;
+            background: white;
+            border-radius: 50px;
+            box-shadow: 0 2px 12px rgba(74, 144, 226, 0.15);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            border: 1px solid #e3f2fd;
+            margin-bottom: 32px;
+        }
+
+        .back-link:hover {
+            background: #4a90e2;
+            color: white !important;
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(74, 144, 226, 0.3);
+        }
+
+        .back-link::before {
+            content: '←';
+            font-size: 18px;
+            transition: transform 0.3s ease;
+        }
+
+        .back-link:hover::before {
+            transform: translateX(-3px);
+        }
+
+        /* Enhanced Page Header */
+        .page-header {
+            background: linear-gradient(135deg, white 0%, #f8fbff 100%);
+            border-radius: 24px;
+            padding: 40px;
+            box-shadow: 0 20px 60px rgba(74, 144, 226, 0.1);
+            border: 1px solid rgba(74, 144, 226, 0.1);
+            margin-bottom: 40px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .page-header::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 6px;
+            background: linear-gradient(90deg, #4a90e2, #2980b9, #8e44ad, #e74c3c, #f39c12);
+        }
+
+        .board-header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 32px;
+            flex-wrap: wrap;
+        }
+
+        .page-title {
+            font-size: 48px !important;
+            font-weight: 700 !important;
+            color: #2c3e50 !important;
+            margin: 0 0 12px 0 !important;
+            letter-spacing: -1px;
+            background: linear-gradient(135deg, #2c3e50 0%, #4a90e2 100%);
+            background-clip: text;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-shadow: none;
+        }
+
+        .page-subtitle {
+            font-size: 18px;
+            color: #627d98;
+            margin: 0;
+            font-weight: 500;
+            line-height: 1.5;
+        }
+
+        /* Enhanced Board Actions */
+        .board-actions {
+            display: flex;
+            gap: 16px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 14px 28px;
+            border-radius: 50px;
+            font-weight: 600;
+            font-size: 15px;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            text-decoration: none;
+            border: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+            transition: left 0.5s;
+        }
+
+        .btn:hover::before {
+            left: 100%;
+        }
+
+        .btn-like {
+            background: linear-gradient(135deg, #ff6b6b 0%, #ee5a52 100%);
+            color: white;
+            border: 2px solid transparent;
+        }
+
+        .btn-like:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 12px 30px rgba(255, 107, 107, 0.4);
+        }
+
+        .btn-secondary {
+            background: linear-gradient(135deg, #4a90e2 0%, #357abd 100%);
+            color: white;
+            border: 2px solid transparent;
+        }
+
+        .btn-secondary:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 12px 30px rgba(74, 144, 226, 0.4);
+        }
+
+        .btn-danger {
+            background: linear-gradient(135deg, #dc3545 0%, #c82333 100%);
+            color: white;
+            border: 2px solid transparent;
+        }
+
+        .btn-danger:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 12px 30px rgba(220, 53, 69, 0.4);
+        }
+
+        /* Enhanced Board Detail Layout */
+        .board-detail {
+            display: grid;
+            grid-template-columns: 1fr 400px;
+            gap: 40px;
+            margin-bottom: 100px;
+        }
+
+        /* Enhanced Pins Section */
+        .pins-section h2 {
+            font-size: 32px;
+            font-weight: 700;
+            color: #2c3e50;
+            margin-bottom: 32px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .pins-section h2::before {
+            content: '📌';
+            font-size: 28px;
+        }
+
+        .pins-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 24px;
+            margin-bottom: 40px;
+        }
+
+        /* Enhanced Pin Cards */
+        .pin-card {
+            background: white;
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 8px 25px rgba(74, 144, 226, 0.1);
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            border: 1px solid rgba(74, 144, 226, 0.1);
+            position: relative;
+            transform: translateY(0);
+        }
+
+        .pin-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 20px 40px rgba(74, 144, 226, 0.2);
+            border-color: #4a90e2;
+        }
+
+        .pin-card img {
+            width: 100%;
+            height: 200px;
+            object-fit: cover;
+            transition: transform 0.4s ease;
+        }
+
+        .pin-card:hover img {
+            transform: scale(1.05);
+        }
+
+        .pin-card-overlay {
+            position: absolute;
+            top: 12px;
+            right: 12px;
+            display: flex;
+            gap: 8px;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .pin-card:hover .pin-card-overlay {
+            opacity: 1;
+        }
+
+        .pin-action-btn {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            border: none;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+        }
+
+        .pin-action-btn:hover {
+            background: white;
+            transform: scale(1.1);
+        }
+
+        .pin-card-content {
+            padding: 20px;
+        }
+
+        .pin-card-content h3 {
+            font-size: 18px;
+            font-weight: 600;
+            color: #2c3e50;
+            margin: 0 0 12px 0;
+            line-height: 1.4;
+        }
+
+        /* Enhanced Credibility Badges */
+        .credibility-badge {
+            display: inline-block;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 12px;
+        }
+
+        .credibility-badge.high {
+            background: linear-gradient(135deg, #00b894, #00a085);
+            color: white;
+            box-shadow: 0 2px 8px rgba(0, 184, 148, 0.3);
+        }
+
+        .credibility-badge.medium {
+            background: linear-gradient(135deg, #fdcb6e, #e17055);
+            color: white;
+            box-shadow: 0 2px 8px rgba(253, 203, 110, 0.3);
+        }
+
+        .credibility-badge.low {
+            background: linear-gradient(135deg, #fd79a8, #e84393);
+            color: white;
+            box-shadow: 0 2px 8px rgba(253, 121, 168, 0.3);
+        }
+
+        /* Enhanced Tags */
+        .tags {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .tag {
+            background: linear-gradient(135deg, #e3f2fd, #bbdefb);
+            color: #1976d2;
+            padding: 6px 12px;
+            border-radius: 16px;
+            font-size: 12px;
+            font-weight: 500;
+            border: 1px solid #90caf9;
+            transition: all 0.3s ease;
+        }
+
+        .tag:hover {
+            background: linear-gradient(135deg, #1976d2, #1565c0);
+            color: white;
+            transform: translateY(-1px);
+        }
+
+        /* Enhanced Chat Section */
+        .board-chat {
+            background: white;
+            border-radius: 24px;
+            padding: 32px;
+            box-shadow: 0 20px 60px rgba(74, 144, 226, 0.1);
+            border: 1px solid rgba(74, 144, 226, 0.1);
+            height: fit-content;
+            position: sticky;
+            top: 20px;
+        }
+
+        .board-chat h3 {
+            font-size: 24px;
+            font-weight: 700;
+            color: #2c3e50;
+            margin: 0 0 24px 0;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .board-chat h3::before {
+            content: '💬';
+            font-size: 20px;
+        }
+
+        .chat-messages {
+            max-height: 400px;
+            overflow-y: auto;
+            margin-bottom: 24px;
+            padding-right: 8px;
+        }
+
+        .chat-message {
+            margin-bottom: 20px;
+            padding: 16px;
+            background: #f8fbff;
+            border-radius: 16px;
+            border-left: 4px solid #4a90e2;
+            transition: all 0.3s ease;
+        }
+
+        .chat-message:hover {
+            background: #e3f2fd;
+            transform: translateX(4px);
+        }
+
+        .message-author {
+            font-weight: 600;
+            color: #4a90e2;
+            margin-bottom: 6px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .message-time {
+            font-size: 12px;
+            color: #95a5a6;
+            margin-left: auto;
+        }
+
+        .message-text {
+            color: #2c3e50;
+            line-height: 1.5;
+            margin: 0;
+        }
+
+        /* Enhanced Comment Form */
+        .comment-form {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 24px;
+        }
+
+        .comment-input {
+            flex: 1;
+            padding: 12px 16px;
+            border: 2px solid #e3f2fd;
+            border-radius: 20px;
+            font-size: 14px;
+            outline: none;
+            transition: all 0.3s ease;
+            background: #f8fbff;
+        }
+
+        .comment-input:focus {
+            border-color: #4a90e2;
+            background: white;
+            box-shadow: 0 0 0 4px rgba(74, 144, 226, 0.1);
+        }
+
+        .comment-submit {
+            padding: 12px 24px;
+            background: linear-gradient(135deg, #4a90e2, #357abd);
+            color: white;
+            border: none;
+            border-radius: 20px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .comment-submit:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(74, 144, 226, 0.3);
+        }
+
+        /* Enhanced Contributors Section */
+        .contributors-section {
+            margin-top: 24px;
+            padding-top: 24px;
+            border-top: 2px solid #e3f2fd;
+        }
+
+        .contributors-section h3 {
+            font-size: 18px;
+            font-weight: 600;
+            color: #2c3e50;
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .contributors-section h3::before {
+            content: '👥';
+            font-size: 16px;
+        }
+
+        .contributors-list {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .contributor {
+            display: flex;
+            align-items: center;
+            background: linear-gradient(135deg, #f8fbff, #e3f2fd);
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 14px;
+            font-weight: 500;
+            border: 1px solid #bbdefb;
+            transition: all 0.3s ease;
+        }
+
+        .contributor:hover {
+            background: linear-gradient(135deg, #4a90e2, #357abd);
+            color: white;
+            transform: translateY(-2px);
+        }
+
+        .contributor-avatar {
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 12px;
+            font-weight: 600;
+            margin-right: 8px;
+            background: linear-gradient(135deg, #4a90e2, #357abd);
+        }
+
+        /* Enhanced Action Bar */
+        .board-action-bar {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px);
+            border-top: 1px solid rgba(74, 144, 226, 0.1);
+            padding: 16px 0;
+            z-index: 1000;
+            box-shadow: 0 -4px 20px rgba(74, 144, 226, 0.1);
+        }
+
+        .board-action-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .board-actions-left {
+            display: flex;
+            gap: 24px;
+        }
+
+        .action-btn {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            background: none;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 600;
+        }
+
+        .action-btn:hover {
+            background: #f8fbff;
+            transform: translateY(-2px);
+        }
+
+        .action-icon {
+            font-size: 20px;
+        }
+
+        .action-text {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+        }
+
+        .action-label {
+            font-size: 14px;
+            color: #2c3e50;
+        }
+
+        .action-count {
+            font-size: 12px;
+            color: #95a5a6;
+        }
+
+        /* Enhanced Save Button */
+        .board-actions-right .btn {
+            background: linear-gradient(135deg, #00b894, #00a085);
+            color: white;
+            padding: 16px 32px;
+            font-size: 16px;
+            font-weight: 700;
+        }
+
+        .board-actions-right .btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 12px 30px rgba(0, 184, 148, 0.4);
+        }
+
+        /* Responsive Design */
+        @media (max-width: 1024px) {
+            .board-detail {
+                grid-template-columns: 1fr;
+                gap: 32px;
+            }
+
+            .board-chat {
+                position: relative;
+                top: 0;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .main-content {
+                padding: 16px;
+            }
+
+            .page-header {
+                padding: 24px;
+            }
+
+            .page-title {
+                font-size: 32px !important;
+            }
+
+            .board-header-content {
+                flex-direction: column;
+                gap: 20px;
+            }
+
+            .pins-grid {
+                grid-template-columns: 1fr;
+                gap: 16px;
+            }
+
+            .board-actions-left {
+                gap: 16px;
+            }
+
+            .action-btn {
+                padding: 8px 12px;
+            }
+
+            .action-text {
+                display: none;
+            }
+        }
+
+        /* Animation for page load */
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .page-header,
+        .pins-section,
+        .board-chat {
+            animation: fadeInUp 0.6s ease-out;
+        }
+
+        .pin-card {
+            animation: fadeInUp 0.6s ease-out;
+            animation-delay: calc(var(--index) * 0.1s);
+        }
+    </style>
 </head>
 <body>
     <nav class="navbar">
@@ -21,21 +676,39 @@
     </nav>
 
     <main class="main-content">
-        <div style="margin-bottom: 24px;">
-            <a href="boards.html" class="nav-link" style="color: #767676; text-decoration: none; font-size: 14px;">← Back to Boards</a>
+        <div>
+            <a href="boards.html" class="back-link">Back to Boards</a>
         </div>
 
         <div class="page-header" style="margin-bottom: 32px;">
-            <h1 class="page-title" id="board-title">Project Ideas</h1>
-            <p class="page-subtitle">Innovative ideas for coding and creativity</p>
+            <div class="board-header-content">
+                <h1 class="page-title" id="board-title">Project Ideas</h1>
+                <p class="page-subtitle">Innovative ideas for coding and creativity</p>
+                <div class="board-actions">
+                    <button class="btn btn-like" id="likeBtn" onclick="toggleLike()">
+                        <span id="likeIcon">❤️</span>
+                        <span id="likeCount">0</span> likes
+                    </button>
+                    <button class="btn btn-secondary" onclick="shareBoard()">🔗 Share</button>
+                    <button class="btn btn-danger" id="deleteBoardBtn" onclick="deleteBoard()" style="display: none;">🗑️ Delete</button>
+                </div>
+            </div>
         </div>
 
         <div class="board-detail">
             <section class="pins-section">
                 <h2>Pins</h2>
                 <div class="pins-grid">
-                    <div class="pin-card">
+                    <div class="pin-card" style="--index: 0;">
                         <img src="https://images.unsplash.com/photo-1461749280684-dccba630e2f6?w=300&h=400&fit=crop" alt="Code Editor">
+                        <div class="pin-card-overlay">
+                            <button class="pin-action-btn like-btn" onclick="togglePinLike('pin1')" title="Like">
+                                <span class="like-icon">❤️</span>
+                            </button>
+                            <button class="pin-action-btn delete-btn" onclick="deletePin('pin1')" title="Delete">
+                                <span>🗑️</span>
+                            </button>
+                        </div>
                         <div class="pin-card-content">
                             <h3>Code Editor Project</h3>
                             <div class="credibility-badge high">High Credibility</div>
@@ -46,8 +719,16 @@
                         </div>
                     </div>
                     
-                    <div class="pin-card">
+                    <div class="pin-card" style="--index: 1;">
                         <img src="https://images.unsplash.com/photo-1555066931-4365d14bab8c?w=300&h=300&fit=crop" alt="App Development">
+                        <div class="pin-card-overlay">
+                            <button class="pin-action-btn like-btn" onclick="togglePinLike('pin2')" title="Like">
+                                <span class="like-icon">❤️</span>
+                            </button>
+                            <button class="pin-action-btn delete-btn" onclick="deletePin('pin2')" title="Delete">
+                                <span>🗑️</span>
+                            </button>
+                        </div>
                         <div class="pin-card-content">
                             <h3>Mobile App Idea</h3>
                             <div class="credibility-badge medium">Medium Credibility</div>
@@ -58,8 +739,16 @@
                         </div>
                     </div>
 
-                    <div class="pin-card">
+                    <div class="pin-card" style="--index: 2;">
                         <img src="https://images.unsplash.com/photo-1518709268805-4e9042af2176?w=300&h=450&fit=crop" alt="AI Project">
+                        <div class="pin-card-overlay">
+                            <button class="pin-action-btn like-btn" onclick="togglePinLike('pin3')" title="Like">
+                                <span class="like-icon">❤️</span>
+                            </button>
+                            <button class="pin-action-btn delete-btn" onclick="deletePin('pin3')" title="Delete">
+                                <span>🗑️</span>
+                            </button>
+                        </div>
                         <div class="pin-card-content">
                             <h3>AI Assistant Tool</h3>
                             <div class="credibility-badge high">High Credibility</div>
@@ -70,8 +759,16 @@
                         </div>
                     </div>
 
-                    <div class="pin-card">
+                    <div class="pin-card" style="--index: 3;">
                         <img src="https://images.unsplash.com/photo-1460925895917-afdab827c52f?w=300&h=350&fit=crop" alt="Data Visualization">
+                        <div class="pin-card-overlay">
+                            <button class="pin-action-btn like-btn" onclick="togglePinLike('pin4')" title="Like">
+                                <span class="like-icon">❤️</span>
+                            </button>
+                            <button class="pin-action-btn delete-btn" onclick="deletePin('pin4')" title="Delete">
+                                <span>🗑️</span>
+                            </button>
+                        </div>
                         <div class="pin-card-content">
                             <h3>Data Dashboard</h3>
                             <div class="credibility-badge high">High Credibility</div>
@@ -108,52 +805,555 @@
                 </div>
             </section>
 
-            <section class="chat-section">
-                <h2>Board Chat</h2>
-                <div class="chat-window" id="chat-messages">
-                    <div style="padding: 8px 0; border-bottom: 1px solid #e3f2fd;">
-                        <strong style="color: #4a90e2;">Sarah:</strong> 
-                        <span style="color: #2c3e50; margin-left: 8px;">This AI assistant idea looks promising! 🚀</span>
-                        <div style="font-size: 11px; color: #627d98; margin-top: 4px;">2 hours ago</div>
+            <section class="board-chat">
+                <h3>Board Chat</h3>
+                <div class="chat-messages">
+                    <div class="chat-message">
+                        <div class="message-author">
+                            Sarah:
+                            <span class="message-time">2 hours ago</span>
+                        </div>
+                        <p class="message-text">This AI assistant idea looks promising! 🚀</p>
                     </div>
-                    <div style="padding: 8px 0; border-bottom: 1px solid #e3f2fd;">
-                        <strong style="color: #4a90e2;">Mike:</strong> 
-                        <span style="color: #2c3e50; margin-left: 8px;">I love the data dashboard concept. Could be great for analytics.</span>
-                        <div style="font-size: 11px; color: #627d98; margin-top: 4px;">1 hour ago</div>
+                    <div class="chat-message">
+                        <div class="message-author">
+                            Mike:
+                            <span class="message-time">1 hour ago</span>
+                        </div>
+                        <p class="message-text">I love the data dashboard concept. Could be great for analytics.</p>
                     </div>
-                    <div style="padding: 8px 0;">
-                        <strong style="color: #4a90e2;">Emma:</strong> 
-                        <span style="color: #2c3e50; margin-left: 8px;">Anyone want to collaborate on the web design project?</span>
-                        <div style="font-size: 11px; color: #627d98; margin-top: 4px;">30 minutes ago</div>
+                    <div class="chat-message">
+                        <div class="message-author">
+                            Emma:
+                            <span class="message-time">30 minutes ago</span>
+                        </div>
+                        <p class="message-text">Anyone want to collaborate on the web design project?</p>
                     </div>
                 </div>
-                <form class="chat-form" onsubmit="return false;">
-                    <input type="text" placeholder="Add a comment..." style="flex: 1; padding: 12px; border: 1px solid #e1e1e1; border-radius: 20px; font-size: 14px;">
-                    <button type="submit" class="btn btn-primary" style="border-radius: 20px; padding: 12px 20px;">Send</button>
+                
+                <form class="comment-form" onsubmit="addComment(event)">
+                    <input type="text" class="comment-input" placeholder="Add a comment..." required>
+                    <button type="submit" class="comment-submit">Send</button>
                 </form>
 
-                <div style="margin-top: 20px; padding-top: 20px; border-top: 1px solid #e3f2fd;">
-                    <h3 style="font-size: 16px; margin-bottom: 12px; color: #2c3e50;">Board Contributors</h3>
-                    <div style="display: flex; gap: 8px; flex-wrap: wrap;">
-                        <div style="display: flex; align-items: center; background: #f8fbff; padding: 6px 12px; border-radius: 16px; font-size: 13px;">
-                            <div style="width: 24px; height: 24px; background: #4a90e2; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: white; font-size: 10px; margin-right: 6px;">S</div>
+                <div class="contributors-section">
+                    <h3>Board Contributors</h3>
+                    <div class="contributors-list">
+                        <div class="contributor">
+                            <div class="contributor-avatar">S</div>
                             Sarah
                         </div>
-                        <div style="display: flex; align-items: center; background: #f8fbff; padding: 6px 12px; border-radius: 16px; font-size: 13px;">
-                            <div style="width: 24px; height: 24px; background: #74b9ff; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: white; font-size: 10px; margin-right: 6px;">M</div>
+                        <div class="contributor">
+                            <div class="contributor-avatar">M</div>
                             Mike
                         </div>
-                        <div style="display: flex; align-items: center; background: #f8fbff; padding: 6px 12px; border-radius: 16px; font-size: 13px;">
-                            <div style="width: 24px; height: 24px; background: #81ecec; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: white; font-size: 10px; margin-right: 6px;">E</div>
+                        <div class="contributor">
+                            <div class="contributor-avatar">E</div>
                             Emma
                         </div>
                     </div>
                 </div>
             </section>
         </div>
+
+        <!-- Board Action Bar -->
+        <div class="board-action-bar">
+            <div class="board-action-container">
+                <div class="board-actions-left">
+                    <button class="action-btn like-action-btn" id="bottomLikeBtn" onclick="toggleLike()">
+                        <span class="action-icon" id="bottomLikeIcon">🤍</span>
+                        <span class="action-text">
+                            <span class="action-label">Like</span>
+                            <span class="action-count" id="bottomLikeCount">0</span>
+                        </span>
+                    </button>
+                    
+                    <button class="action-btn comment-action-btn" onclick="scrollToComments()">
+                        <span class="action-icon">💬</span>
+                        <span class="action-text">
+                            <span class="action-label">Comment</span>
+                            <span class="action-count" id="commentCount">3</span>
+                        </span>
+                    </button>
+                    
+                    <button class="action-btn share-action-btn" onclick="shareBoard()">
+                        <span class="action-icon">🔗</span>
+                        <span class="action-text">
+                            <span class="action-label">Share</span>
+                        </span>
+                    </button>
+                </div>
+                
+                <div class="board-actions-right">
+                    <button class="action-btn save-action-btn" onclick="saveToMyBoards()">
+                        <span class="action-icon">📌</span>
+                        <span class="action-text">Save</span>
+                    </button>
+                    
+                    <button class="action-btn delete-action-btn" id="bottomDeleteBtn" onclick="deleteBoard()" style="display: none;">
+                        <span class="action-icon">🗑️</span>
+                        <span class="action-text">Delete</span>
+                    </button>
+                </div>
+            </div>
+        </div>
     </main>
 
     <script src="js/main.js"></script>
+    <script>
+        // Board interaction state
+        let isLiked = false;
+        let likeCount = 0;
+    let boardId = new URLSearchParams(window.location.search).get('id');
+        let currentUser = null;
+
+        // Initialize page
+        document.addEventListener('DOMContentLoaded', function() {
+            // Check authentication
+            const token = localStorage.getItem('token') || localStorage.getItem('authToken');
+            if (!token) {
+                // Redirect to login if not authenticated
+                window.location.href = 'login.html';
+                return;
+            }
+
+            // Load current user info
+            loadCurrentUser();
+            
+            // Validate board id BEFORE attempting fetch
+            if (!boardId) {
+                showToast('No board id provided – cannot load board', 'error');
+                // Provide minimal fallback UI
+                document.getElementById('pageTitle').textContent = 'Unknown Board';
+                document.getElementById('pageSubtitle').textContent = 'Board id was missing in the URL.';
+            } else if (!/^[0-9a-fA-F]{24}$/.test(boardId)) { // Mongo ObjectId check
+                showToast('Invalid board id format', 'error');
+                document.getElementById('pageTitle').textContent = 'Invalid Board';
+                document.getElementById('pageSubtitle').textContent = 'The board id in the URL is not valid.';
+            } else {
+                // Load board data
+                loadBoardData();
+            }
+            
+            // Check if user is board owner to show delete button
+            checkBoardOwnership();
+        });
+
+        // Load current user information
+        async function loadCurrentUser() {
+            const token = localStorage.getItem('token') || localStorage.getItem('authToken');
+            try {
+                const response = await fetch('http://localhost:3002/api/auth/profile', {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                if (response.ok) {
+                    const userData = await response.json();
+                    currentUser = userData;
+                }
+            } catch (error) {
+                console.warn('Could not load user profile:', error);
+                // Use fallback user
+                currentUser = { id: 'demo-user', name: 'Demo User' };
+            }
+        }
+
+        // Load board data and update UI
+        async function loadBoardData() {
+            const token = localStorage.getItem('token') || localStorage.getItem('authToken');
+            if (!boardId || !/^[0-9a-fA-F]{24}$/.test(boardId)) {
+                return; // already handled in init
+            }
+            try {
+                const response = await fetch(`http://localhost:3002/api/boards/${boardId}`, {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                
+                if (response.ok) {
+                    const data = await response.json();
+                    const board = data.board;
+                    
+                    // Update board title and description
+                    document.getElementById('board-title').textContent = board.title;
+                    document.querySelector('.page-subtitle').textContent = board.description;
+                    
+                    // Update like count and status
+                    likeCount = board.likes ? board.likes.length : 0;
+                    isLiked = board.likes && currentUser ? board.likes.includes(currentUser.id) : false;
+                    updateLikeButton();
+                    
+                    // Load comments
+                    loadComments(board.comments || []);
+                }
+            } catch (error) {
+                console.error('Error loading board data:', error);
+                showToast('Error loading board data', 'error');
+            }
+        }
+
+        // Check if current user is board owner
+        async function checkBoardOwnership() {
+            const token = localStorage.getItem('token') || localStorage.getItem('authToken');
+            try {
+                const response = await fetch(`http://localhost:3002/api/boards/${boardId}`, {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                
+                if (response.ok) {
+                    const data = await response.json();
+                    const board = data.board;
+                    
+                    if (currentUser && board.owner) {
+                        const ownerId = (typeof board.owner === 'string') ? board.owner : (board.owner._id || board.owner.id);
+                        if (ownerId && String(ownerId) === String(currentUser.id)) {
+                            const el = document.getElementById('deleteBoardBtn');
+                            if (el) el.style.display = 'inline-block';
+                        }
+                    }
+                }
+            } catch (error) {
+                console.error('Error checking board ownership:', error);
+            }
+        }
+
+        // Toggle like for board
+        async function toggleLike() {
+            const token = localStorage.getItem('token') || localStorage.getItem('authToken');
+            const endpoint = isLiked ? 'unlike' : 'like';
+            const method = isLiked ? 'DELETE' : 'POST';
+            if (!boardId || !/^[0-9a-fA-F]{24}$/.test(boardId)) {
+                showToast('Invalid board id – cannot like', 'error');
+                return;
+            }
+            
+            try {
+                const response = await fetch(`http://localhost:3002/api/boards/${boardId}/${endpoint === 'unlike' ? 'like' : 'like'}`, {
+                    method: method,
+                    headers: { 
+                        'Authorization': `Bearer ${token}`,
+                        'Content-Type': 'application/json'
+                    }
+                });
+                
+                if (response.ok) {
+                    const data = await response.json();
+                    isLiked = !isLiked;
+                    likeCount = data.likesCount || (isLiked ? likeCount + 1 : likeCount - 1);
+                    updateLikeButton();
+                    showToast(isLiked ? 'Board liked!' : 'Board unliked!', 'success');
+                } else {
+                    throw new Error('Failed to toggle like');
+                }
+            } catch (error) {
+                console.error('Error toggling like:', error);
+                showToast('Error updating like', 'error');
+            }
+        }
+
+        // Update like button appearance
+        function updateLikeButton() {
+            const likeBtn = document.getElementById('likeBtn');
+            const likeIcon = document.getElementById('likeIcon');
+            const likeCountEl = document.getElementById('likeCount');
+            
+            if (likeBtn && likeIcon && likeCountEl) {
+                likeIcon.textContent = isLiked ? '❤️' : '🤍';
+                likeCountEl.textContent = likeCount;
+                likeBtn.classList.toggle('liked', isLiked);
+            }
+        }
+
+        // Add comment
+        async function addComment(event) {
+            event.preventDefault();
+            
+            const commentInput = document.getElementById('commentInput');
+            const text = commentInput.value.trim();
+            
+            if (!text) {
+                showToast('Please enter a comment', 'error');
+                return;
+            }
+            
+            const token = localStorage.getItem('token') || localStorage.getItem('authToken');
+            
+            try {
+                const response = await fetch(`http://localhost:3002/api/boards/${boardId}/comments`, {
+                    method: 'POST',
+                    headers: {
+                        'Authorization': `Bearer ${token}`,
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ text })
+                });
+                
+                if (response.ok) {
+                    const data = await response.json();
+                    addCommentToUI(data.comment);
+                    commentInput.value = '';
+                    showToast('Comment added!', 'success');
+                } else {
+                    throw new Error('Failed to add comment');
+                }
+            } catch (error) {
+                console.error('Error adding comment:', error);
+                showToast('Error adding comment', 'error');
+            }
+        }
+
+        // Add comment to UI
+        function addCommentToUI(comment) {
+            const chatMessages = document.getElementById('chat-messages');
+            const userName = comment.user?.name || comment.author?.name || 'Anonymous';
+            const timeAgo = formatTimeAgo(new Date(comment.createdAt));
+            
+            const commentElement = document.createElement('div');
+            commentElement.style.cssText = 'padding: 8px 0; border-bottom: 1px solid #e3f2fd;';
+            commentElement.innerHTML = `
+                <strong style="color: #4a90e2;">${userName}:</strong> 
+                <span style="color: #2c3e50; margin-left: 8px;">${comment.text}</span>
+                <div style="font-size: 11px; color: #627d98; margin-top: 4px; display: flex; justify-content: space-between; align-items: center;">
+                    <span>${timeAgo}</span>
+                    ${currentUser && (comment.user?._id === currentUser.id || comment.author?._id === currentUser.id) ? 
+                        `<button onclick="deleteComment('${comment._id}')" style="background: none; border: none; color: #ff6b6b; cursor: pointer; font-size: 12px;">Delete</button>` : 
+                        ''}
+                </div>
+            `;
+            
+            chatMessages.appendChild(commentElement);
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+
+        // Load existing comments
+        function loadComments(comments) {
+            const chatMessages = document.getElementById('chat-messages');
+            chatMessages.innerHTML = '';
+            
+            comments.forEach(comment => {
+                addCommentToUI(comment);
+            });
+        }
+
+        // Delete comment
+        async function deleteComment(commentId) {
+            if (!confirm('Are you sure you want to delete this comment?')) {
+                return;
+            }
+            
+            const token = localStorage.getItem('token') || localStorage.getItem('authToken');
+            
+            try {
+                const response = await fetch(`http://localhost:3002/api/boards/${boardId}/comments/${commentId}`, {
+                    method: 'DELETE',
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                
+                if (response.ok) {
+                    // Reload comments
+                    loadBoardData();
+                    showToast('Comment deleted!', 'success');
+                } else {
+                    throw new Error('Failed to delete comment');
+                }
+            } catch (error) {
+                console.error('Error deleting comment:', error);
+                showToast('Error deleting comment', 'error');
+            }
+        }
+
+        // Delete board
+        async function deleteBoard() {
+            if (!confirm('Are you sure you want to delete this board? This action cannot be undone.')) {
+                return;
+            }
+            if (!boardId || !/^[0-9a-fA-F]{24}$/.test(boardId)) {
+                showToast('Invalid board id – cannot delete', 'error');
+                return;
+            }
+            
+            const token = localStorage.getItem('token') || localStorage.getItem('authToken');
+            
+            try {
+                const response = await fetch(`http://localhost:3002/api/boards/${boardId}`, {
+                    method: 'DELETE',
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                
+                if (response.ok) {
+                    showToast('Board deleted successfully!', 'success');
+                    setTimeout(() => {
+                        window.location.href = 'boards.html';
+                    }, 1500);
+                } else {
+                    throw new Error('Failed to delete board');
+                }
+            } catch (error) {
+                console.error('Error deleting board:', error);
+                showToast('Error deleting board', 'error');
+            }
+        }
+
+        // Share board
+        function shareBoard() {
+            if (navigator.share) {
+                navigator.share({
+                    title: document.getElementById('board-title').textContent,
+                    text: document.querySelector('.page-subtitle').textContent,
+                    url: window.location.href
+                });
+            } else {
+                // Fallback: copy to clipboard
+                navigator.clipboard.writeText(window.location.href).then(() => {
+                    showToast('Link copied to clipboard!', 'success');
+                });
+            }
+        }
+
+        // Pin interactions
+        function togglePinLike(pinId) {
+            // This would integrate with pin like API when available
+            const likeIcon = event.target.closest('.like-btn').querySelector('.like-icon');
+            const isCurrentlyLiked = likeIcon.textContent === '❤️';
+            likeIcon.textContent = isCurrentlyLiked ? '🤍' : '❤️';
+            showToast(isCurrentlyLiked ? 'Pin unliked!' : 'Pin liked!', 'success');
+        }
+
+        function deletePin(pinId) {
+            if (confirm('Are you sure you want to delete this pin?')) {
+                // This would integrate with pin delete API when available
+                event.target.closest('.pin-card').remove();
+                showToast('Pin deleted!', 'success');
+            }
+        }
+
+        // Utility functions
+        function formatTimeAgo(date) {
+            const now = new Date();
+            const diffInSeconds = Math.floor((now - date) / 1000);
+            
+            if (diffInSeconds < 60) return 'just now';
+            if (diffInSeconds < 3600) return `${Math.floor(diffInSeconds / 60)} minutes ago`;
+            if (diffInSeconds < 86400) return `${Math.floor(diffInSeconds / 3600)} hours ago`;
+            return `${Math.floor(diffInSeconds / 86400)} days ago`;
+        }
+
+        function showToast(message, type = 'info') {
+            // Create toast element
+            const toast = document.createElement('div');
+            toast.className = `toast toast-${type}`;
+            toast.textContent = message;
+            toast.style.cssText = `
+                position: fixed;
+                top: 20px;
+                right: 20px;
+                background: ${type === 'success' ? '#4CAF50' : type === 'error' ? '#f44336' : '#2196F3'};
+                color: white;
+                padding: 12px 20px;
+                border-radius: 6px;
+                z-index: 1000;
+                font-size: 14px;
+                opacity: 0;
+                transform: translateY(-20px);
+                transition: all 0.3s ease;
+            `;
+            
+            document.body.appendChild(toast);
+            
+            // Animate in
+            setTimeout(() => {
+                toast.style.opacity = '1';
+                toast.style.transform = 'translateY(0)';
+            }, 100);
+            
+            // Remove after 3 seconds
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transform = 'translateY(-20px)';
+                setTimeout(() => toast.remove(), 300);
+            }, 3000);
+        }
+
+        // Additional functions for bottom action bar
+        function scrollToComments() {
+            const chatSection = document.querySelector('.chat-section');
+            if (chatSection) {
+                chatSection.scrollIntoView({ behavior: 'smooth' });
+                // Focus on comment input
+                setTimeout(() => {
+                    const commentInput = document.getElementById('commentInput');
+                    if (commentInput) {
+                        commentInput.focus();
+                    }
+                }, 500);
+            }
+        }
+
+        function shareBoard() {
+            const boardUrl = window.location.href;
+            if (navigator.share) {
+                navigator.share({
+                    title: document.querySelector('.board-title')?.textContent || 'Check out this board',
+                    text: document.querySelector('.board-description')?.textContent || 'Amazing board on InspoSphere',
+                    url: boardUrl
+                }).catch(console.error);
+            } else {
+                // Fallback: copy to clipboard
+                navigator.clipboard.writeText(boardUrl).then(() => {
+                    showToast('Board link copied to clipboard!', 'success');
+                }).catch(() => {
+                    showToast('Could not copy link', 'error');
+                });
+            }
+        }
+
+        function saveToMyBoards() {
+            // This would implement saving board to user's saved boards
+            showToast('Board saved to your collection!', 'success');
+        }
+
+        // Sync bottom action bar with header actions
+        function syncActionBars() {
+            const headerLikeBtn = document.getElementById('likeBtn');
+            const bottomLikeBtn = document.getElementById('bottomLikeBtn');
+            const headerDeleteBtn = document.getElementById('deleteBtn');
+            const bottomDeleteBtn = document.getElementById('bottomDeleteBtn');
+            
+            if (headerLikeBtn && bottomLikeBtn) {
+                const isLiked = headerLikeBtn.classList.contains('liked');
+                const likeCount = document.getElementById('likeCount')?.textContent || '0';
+                
+                bottomLikeBtn.classList.toggle('liked', isLiked);
+                document.getElementById('bottomLikeIcon').textContent = isLiked ? '❤️' : '🤍';
+                document.getElementById('bottomLikeCount').textContent = likeCount;
+            }
+            
+            if (headerDeleteBtn && bottomDeleteBtn) {
+                const isVisible = headerDeleteBtn.style.display !== 'none';
+                bottomDeleteBtn.style.display = isVisible ? 'flex' : 'none';
+            }
+        }
+
+        // Update comment count in bottom action bar
+        function updateCommentCount() {
+            const commentElements = document.querySelectorAll('.comment-item').length;
+            const commentCountElements = document.querySelectorAll('#commentCount');
+            commentCountElements.forEach(element => {
+                element.textContent = commentElements;
+            });
+        }
+
+        // Override original toggleLike to sync both buttons
+        const originalToggleLike = window.toggleLike;
+        window.toggleLike = function() {
+            originalToggleLike();
+            setTimeout(syncActionBars, 100);
+        };
+
+        // Initialize sync when page loads
+        document.addEventListener('DOMContentLoaded', () => {
+            syncActionBars();
+            updateCommentCount();
+        });
+    </script>
 </body>
 </html>
         </div>
@@ -183,11 +1383,80 @@
             padding: 10px;
             box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
             text-align: center;
+            position: relative;
         }
 
         .pin-card img {
             width: 100%;
             border-radius: 8px;
+        }
+
+        .pin-card-overlay {
+            position: absolute;
+            top: 16px;
+            right: 16px;
+            display: flex;
+            gap: 8px;
+            opacity: 0;
+            transition: opacity 0.2s;
+        }
+
+        .pin-card:hover .pin-card-overlay {
+            opacity: 1;
+        }
+
+        .pin-action-btn {
+            background: rgba(0, 0, 0, 0.7);
+            border: none;
+            border-radius: 50%;
+            width: 32px;
+            height: 32px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .pin-action-btn:hover {
+            background: rgba(0, 0, 0, 0.9);
+        }
+
+        .pin-action-btn span {
+            font-size: 14px;
+        }
+
+        .board-header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 20px;
+        }
+
+        .board-actions {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+        }
+
+        .btn-like {
+            background: #f8f9fa;
+            border: 1px solid #dee2e6;
+            color: #495057;
+            padding: 8px 16px;
+            border-radius: 24px;
+            font-size: 14px;
+            transition: all 0.2s;
+        }
+
+        .btn-like:hover {
+            background: #e9ecef;
+        }
+
+        .btn-like.liked {
+            background: #ff6b6b;
+            color: white;
+            border-color: #ff6b6b;
         }
 
         .credibility-badge {
@@ -227,6 +1496,195 @@
             padding: 10px;
             border: 1px solid #ddd;
             border-radius: 5px;
+        }
+
+        .tags {
+            display: flex;
+            gap: 4px;
+            margin-top: 8px;
+            flex-wrap: wrap;
+        }
+
+        .tag {
+            background: #e9ecef;
+            color: #495057;
+            padding: 2px 8px;
+            border-radius: 12px;
+            font-size: 12px;
+        }
+
+        @media (max-width: 768px) {
+            .board-detail {
+                flex-direction: column;
+            }
+            
+            .board-header-content {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+            
+            .board-actions {
+                margin-top: 12px;
+            }
+        }
+
+        /* Board Action Bar Styles */
+        .board-action-bar {
+            position: sticky;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: linear-gradient(135deg, #ffffff 0%, #f8f9fa 100%);
+            border-top: 1px solid #e9ecef;
+            padding: 16px 0;
+            box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.1);
+            backdrop-filter: blur(10px);
+            z-index: 100;
+            margin-top: 40px;
+        }
+
+        .board-action-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .board-actions-left,
+        .board-actions-right {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+        }
+
+        .action-btn {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 12px 16px;
+            background: #ffffff;
+            border: 2px solid #e9ecef;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-family: inherit;
+            font-size: 14px;
+            font-weight: 500;
+            text-decoration: none;
+            color: #495057;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .action-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.15);
+            border-color: #4a90e2;
+        }
+
+        .action-icon {
+            font-size: 16px;
+            line-height: 1;
+        }
+
+        .action-text {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+            line-height: 1.2;
+        }
+
+        .action-label {
+            font-weight: 600;
+            color: #343a40;
+        }
+
+        .action-count {
+            font-size: 12px;
+            color: #6c757d;
+            font-weight: 400;
+        }
+
+        /* Specific Action Button Styles */
+        .like-action-btn:hover {
+            border-color: #e74c3c;
+            background: #fff5f5;
+        }
+
+        .like-action-btn.liked {
+            border-color: #e74c3c;
+            background: #fff5f5;
+        }
+
+        .like-action-btn.liked .action-icon {
+            color: #e74c3c;
+        }
+
+        .comment-action-btn:hover {
+            border-color: #17a2b8;
+            background: #f0feff;
+        }
+
+        .share-action-btn:hover {
+            border-color: #28a745;
+            background: #f8fff8;
+        }
+
+        .save-action-btn:hover {
+            border-color: #fd7e14;
+            background: #fffaf5;
+        }
+
+        .delete-action-btn:hover {
+            border-color: #dc3545;
+            background: #fff5f5;
+            color: #dc3545;
+        }
+
+        /* Mobile Responsive */
+        @media (max-width: 768px) {
+            .board-action-container {
+                padding: 0 16px;
+                gap: 12px;
+            }
+
+            .board-actions-left,
+            .board-actions-right {
+                gap: 8px;
+            }
+
+            .action-btn {
+                padding: 10px 12px;
+                font-size: 13px;
+            }
+
+            .action-text {
+                display: none;
+            }
+
+            .action-btn {
+                border-radius: 50%;
+                width: 44px;
+                height: 44px;
+                justify-content: center;
+                padding: 0;
+            }
+
+            .action-icon {
+                font-size: 18px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .board-action-bar {
+                padding: 12px 0;
+            }
+
+            .board-actions-right .save-action-btn {
+                display: none;
+            }
         }
     </style>
 </body>

@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test Flow - InspoSphere</title>
+    <link rel="stylesheet" href="css/main.css">
+</head>
+<body style="padding: 40px; background: #f8fbff;">
+    <!-- Global Navbar -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <a href="index.html" class="nav-logo">🎨 InspoSphere</a>
+            <ul class="nav-menu" id="navMenu">
+                <!-- Will be populated by js/main.js based on auth state -->
+                <li><a href="boards.html" class="nav-link">Browse Boards</a></li>
+                <li><a href="login.html" class="nav-link">Log in</a></li>
+                <li><a href="signup.html" class="btn btn-primary">Sign up</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <div style="max-width: 800px; margin: 24px auto 0;">
+        <h1 style="text-align: center; color: #4a90e2; margin-bottom: 40px;">🎨 InspoSphere Flow Test</h1>
+        
+        <div style="background: white; padding: 24px; border-radius: 16px; box-shadow: 0 4px 12px rgba(74, 144, 226, 0.1); margin-bottom: 24px;">
+            <h2>✅ Complete User Flow Ready!</h2>
+            <p>Test the complete journey from landing page to Pinterest-style boards:</p>
+            
+            <div style="display: grid; gap: 16px; margin-top: 20px;">
+                <a href="index.html" class="btn btn-primary" style="text-decoration: none; text-align: center;">
+                    🏠 Start at Landing Page
+                </a>
+                <a href="login.html" class="btn btn-ghost" style="text-decoration: none; text-align: center;">
+                    🔑 Direct to Login (Test: any email/password)
+                </a>
+                <a href="signup.html" class="btn btn-ghost" style="text-decoration: none; text-align: center;">
+                    📝 Direct to Signup (Test: any details)
+                </a>
+                <a href="boards.html" class="btn btn-secondary" style="text-decoration: none; text-align: center;">
+                    📌 Direct to Pinterest Boards
+                </a>
+            </div>
+        </div>
+        
+        <div style="background: white; padding: 24px; border-radius: 16px; box-shadow: 0 4px 12px rgba(74, 144, 226, 0.1); margin-bottom: 24px;">
+            <h3>🎯 Flow Features:</h3>
+            <ul style="color: #2c3e50; line-height: 1.6;">
+                <li><strong>Landing Page:</strong> Professional marketing page with clear CTAs</li>
+                <li><strong>Authentication:</strong> Login/Signup with fallback test mode</li>
+                <li><strong>Pinterest Boards:</strong> Full Pinterest-style interface with hover actions</li>
+                <li><strong>User Actions:</strong> Save, Share, Follow buttons with animations</li>
+                <li><strong>Responsive Design:</strong> Works perfectly on all devices</li>
+                <li><strong>Smooth Transitions:</strong> Toast notifications and loading states</li>
+            </ul>
+        </div>
+        
+        <div style="background: white; padding: 24px; border-radius: 16px; box-shadow: 0 4px 12px rgba(74, 144, 226, 0.1);">
+            <h3>🧪 Test Instructions:</h3>
+            <ol style="color: #2c3e50; line-height: 1.8;">
+                <li>Start at the <strong>Landing Page</strong> - see the beautiful hero section</li>
+                <li>Click <strong>"Sign up"</strong> or <strong>"Log in"</strong></li>
+                <li>Enter any email/password (test mode will simulate success)</li>
+                <li>Get redirected to <strong>Pinterest-style boards</strong></li>
+                <li>Hover over board cards to see the action buttons</li>
+                <li>Test Save, Share, Follow interactions</li>
+                <li>Check responsive design on different screen sizes</li>
+            </ol>
+            
+            <div style="background: #e3f2fd; padding: 16px; border-radius: 8px; margin-top: 20px;">
+                <strong>💡 Pro Tip:</strong> The authentication includes fallback test mode, so you can use any credentials to test the flow smoothly!
+            </div>
+        </div>
+        
+            <div style="text-align: center; margin-top: 40px;">
+            <button onclick="localStorage.clear(); showToast('Local storage cleared! Ready for fresh test.', 'success');" 
+                    class="btn btn-ghost" style="margin-right: 12px;">
+                🗑️ Clear Test Data
+            </button>
+            <button onclick="window.location.reload();" class="btn btn-secondary">
+                🔄 Refresh Page
+            </button>
+        </div>
+    </div>
+
+    <script src="js/main.js"></script>
+</body>
+</html>

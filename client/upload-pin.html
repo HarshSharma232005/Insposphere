@@ -1,0 +1,867 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Upload Pin - InspoSphere</title>
+  <link rel="stylesheet" href="css/main.css" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎨</text></svg>">
+</head>
+<body>
+  <nav class="navbar">
+    <div class="nav-container">
+      <a href="index.html" class="nav-logo">🎨 InspoSphere</a>
+      <ul class="nav-menu" id="navMenu"></ul>
+    </div>
+  </nav>
+
+  <main class="main-content" style="max-width: 980px; margin: 24px auto;">
+    <div class="modal-content pinterest-upload-modal" style="position:static; box-shadow: 0 8px 24px rgba(74,144,226,.12);">
+      <div class="modal-header">
+        <h2>Create Pin</h2>
+        <a href="boards.html?view=pins" class="modal-close" title="Close">&times;</a>
+      </div>
+      <div class="modal-body">
+        <form id="uploadPinForm" class="pinterest-form upload-form">
+          <div class="upload-layout">
+            <div class="upload-section">
+              <div class="form-group image-upload-group">
+                <label class="image-upload-label full-upload">
+                  <input type="file" id="pinImageInput" accept="image/*" style="display:none" />
+                  <div class="image-upload-area large" id="pinImagePreview">
+                    <div class="upload-placeholder">
+                      <svg width="32" height="32" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm5 11h-4v4h-2v-4H7v-2h4V7h2v4h4v2z"/></svg>
+                      <h3>Choose a file</h3>
+                      <p>Or drag and drop it here</p>
+                      <div class="upload-hint">High-quality .jpg under 20MB</div>
+                    </div>
+                  </div>
+                </label>
+              </div>
+            </div>
+            <div class="details-section">
+              <div class="form-group">
+                <label for="pinTitle">Title *</label>
+                <input type="text" id="pinTitle" required maxlength="100" placeholder="Add a title" />
+                <div class="char-counter" id="titleCounter">0/100</div>
+              </div>
+              <div class="form-group">
+                <label for="pinDescription">Description</label>
+                <textarea id="pinDescription" rows="4" maxlength="500" placeholder="Tell everyone what your Pin is about"></textarea>
+                <div class="char-counter" id="descCounter">0/500</div>
+              </div>
+              <div class="form-group">
+                <label for="pinBoard">Board *</label>
+                <select id="pinBoard" required></select>
+              </div>
+              <div class="form-group">
+                <label for="pinTags">Tags</label>
+                <input type="text" id="pinTags" placeholder="Comma separated" />
+              </div>
+            </div>
+          </div>
+        </form>
+      </div>
+      <div class="modal-footer">
+        <a class="btn btn-secondary" href="boards.html?view=pins">Cancel</a>
+        <button id="publishBtn" class="btn btn-primary" disabled>Publish</button>
+      </div>
+    </div>
+  </main>
+
+  <script src="js/main.js"></script>
+  <style>
+    /* Upload Pin Page Specific Styles */
+    
+    /* Main layout improvements */
+    .main-content {
+      background: linear-gradient(135deg, #f8fbff 0%, #e3f2fd 100%);
+      min-height: 100vh;
+      padding: 40px 20px 120px; /* Add bottom padding for button */
+      box-sizing: border-box;
+    }
+
+    /* Pinterest-style upload modal */
+    .pinterest-upload-modal {
+      background: white;
+      border-radius: 16px;
+      box-shadow: 0 16px 48px rgba(74, 144, 226, 0.15);
+      max-width: 980px;
+      margin: 0 auto 40px;
+      overflow: hidden;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      max-height: calc(100vh - 120px);
+    }
+
+    .pinterest-upload-modal::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 4px;
+      background: linear-gradient(90deg, #4a90e2, #74b9ff, #81ecec);
+    }
+
+    /* Header styling */
+    .modal-header {
+      padding: 32px 40px 24px;
+      background: white;
+      border-bottom: 1px solid #f1f5f9;
+    }
+
+    .modal-header h2 {
+      font-size: 28px;
+      font-weight: 700;
+      color: #2c3e50;
+      margin: 0;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .modal-header h2::before {
+      content: '📌';
+      font-size: 24px;
+    }
+
+    .modal-close {
+      position: absolute;
+      top: 24px;
+      right: 32px;
+      background: #f8f9fa;
+      border: none;
+      border-radius: 50%;
+      width: 40px;
+      height: 40px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      color: #6c757d;
+      text-decoration: none;
+      transition: all 0.2s ease;
+    }
+
+    .modal-close:hover {
+      background: #e9ecef;
+      color: #495057;
+      transform: scale(1.05);
+    }
+
+    /* Form layout */
+    .modal-body {
+      padding: 0 40px 32px;
+      flex: 1;
+      overflow-y: auto;
+    }
+
+    .upload-layout {
+      display: grid;
+      grid-template-columns: 300px 1fr;
+      gap: 40px;
+      align-items: start;
+    }
+
+    /* Upload section styling */
+    .upload-section {
+      position: sticky;
+      top: 20px;
+    }
+
+    .image-upload-area {
+      border: 3px dashed #d1ecf1;
+      border-radius: 16px;
+      background: linear-gradient(135deg, #f8fbff 0%, #e8f4fd 100%);
+      min-height: 300px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .image-upload-area:hover {
+      border-color: #4a90e2;
+      background: linear-gradient(135deg, #e3f2fd 0%, #bbdefb 100%);
+      transform: translateY(-2px);
+      box-shadow: 0 8px 24px rgba(74, 144, 226, 0.15);
+    }
+
+    .image-upload-area.drag-over {
+      border-color: #74b9ff;
+      background: linear-gradient(135deg, #e1f5fe 0%, #b3e5fc 100%);
+      transform: scale(1.02);
+    }
+
+    .upload-placeholder {
+      text-align: center;
+      padding: 40px 20px;
+      color: #5a6c7d;
+    }
+
+    .upload-placeholder svg {
+      color: #4a90e2;
+      margin-bottom: 16px;
+      opacity: 0.8;
+    }
+
+    .upload-placeholder h3 {
+      font-size: 20px;
+      font-weight: 600;
+      margin: 16px 0 8px;
+      color: #2c3e50;
+    }
+
+    .upload-placeholder p {
+      font-size: 16px;
+      margin: 8px 0 16px;
+      opacity: 0.8;
+    }
+
+    .upload-hint {
+      font-size: 14px;
+      color: #74b9ff;
+      background: rgba(116, 185, 255, 0.1);
+      padding: 8px 16px;
+      border-radius: 20px;
+      display: inline-block;
+    }
+
+    /* Image preview styling */
+    .image-preview {
+      width: 100%;
+      height: 100%;
+      border-radius: 12px;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .image-preview img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      border-radius: 12px;
+    }
+
+    /* Details section styling */
+    .details-section {
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .form-group label {
+      font-weight: 600;
+      color: #2c3e50;
+      font-size: 16px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .form-group label::before {
+      content: attr(data-icon);
+      font-size: 18px;
+    }
+
+    /* Input styling */
+    .form-group input,
+    .form-group textarea,
+    .form-group select {
+      padding: 16px;
+      border: 2px solid #e9ecef;
+      border-radius: 12px;
+      font-size: 16px;
+      background: white;
+      transition: all 0.2s ease;
+      resize: vertical;
+    }
+
+    .form-group input:focus,
+    .form-group textarea:focus,
+    .form-group select:focus {
+      outline: none;
+      border-color: #4a90e2;
+      box-shadow: 0 0 0 3px rgba(74, 144, 226, 0.1);
+      transform: translateY(-1px);
+    }
+
+    .form-group input::placeholder,
+    .form-group textarea::placeholder {
+      color: #a0aec0;
+      font-style: italic;
+    }
+
+    /* Footer styling */
+    .modal-footer {
+      padding: 24px 40px 32px;
+      background: #f8fbff;
+      border-top: 1px solid #f1f5f9;
+      display: flex;
+      justify-content: flex-end;
+      gap: 16px;
+      flex-shrink: 0;
+      position: sticky;
+      bottom: 0;
+      z-index: 10;
+    }
+
+    .btn {
+      padding: 14px 28px;
+      border-radius: 24px;
+      font-weight: 600;
+      font-size: 16px;
+      text-decoration: none;
+      border: none;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .btn::before {
+      content: '';
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 0;
+      height: 0;
+      background: rgba(255, 255, 255, 0.2);
+      border-radius: 50%;
+      transform: translate(-50%, -50%);
+      transition: all 0.3s ease;
+    }
+
+    .btn:hover::before {
+      width: 300px;
+      height: 300px;
+    }
+
+    .btn-secondary {
+      background: #e9ecef;
+      color: #495057;
+      border: 2px solid #dee2e6;
+    }
+
+    .btn-secondary:hover {
+      background: #f8f9fa;
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #4a90e2 0%, #74b9ff 100%);
+      color: white;
+      border: none;
+      box-shadow: 0 4px 12px rgba(74, 144, 226, 0.3);
+      font-size: 16px;
+      font-weight: 600;
+      min-width: 120px;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 24px rgba(74, 144, 226, 0.4);
+    }
+
+    .btn-primary:disabled {
+      background: #cbd5e0;
+      color: #a0aec0;
+      cursor: not-allowed;
+      box-shadow: none;
+    }
+
+    /* Add icons to labels */
+    label[for="pinTitle"]::before { content: '🏷️'; }
+    label[for="pinDescription"]::before { content: '📝'; }
+    label[for="pinBoard"]::before { content: '📋'; }
+    label[for="pinTags"]::before { content: '🏷️'; }
+
+    /* Loading state */
+    .btn-primary.loading {
+      position: relative;
+      color: transparent;
+    }
+
+    .btn-primary.loading::after {
+      content: '';
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 20px;
+      height: 20px;
+      border: 2px solid rgba(255, 255, 255, 0.3);
+      border-top: 2px solid white;
+      border-radius: 50%;
+      transform: translate(-50%, -50%);
+      animation: spin 1s linear infinite;
+    }
+
+    @keyframes spin {
+      0% { transform: translate(-50%, -50%) rotate(0deg); }
+      100% { transform: translate(-50%, -50%) rotate(360deg); }
+    }
+
+    /* Responsive design */
+    @media (max-width: 768px) {
+      .main-content {
+        padding: 20px 10px 100px;
+      }
+
+      .pinterest-upload-modal {
+        margin: 0 10px 20px;
+        border-radius: 12px;
+        max-height: calc(100vh - 100px);
+      }
+
+      .modal-header,
+      .modal-body,
+      .modal-footer {
+        padding-left: 20px;
+        padding-right: 20px;
+      }
+
+      .upload-layout {
+        grid-template-columns: 1fr;
+        gap: 24px;
+      }
+
+      .upload-section {
+        position: static;
+      }
+
+      .image-upload-area {
+        min-height: 200px;
+      }
+
+      .modal-footer {
+        flex-direction: column;
+        gap: 12px;
+        padding: 20px;
+        position: fixed;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        background: rgba(248, 251, 255, 0.95);
+        backdrop-filter: blur(10px);
+        border-top: 2px solid #e3f2fd;
+      }
+
+      .btn {
+        width: 100%;
+        justify-content: center;
+        padding: 16px 28px;
+        font-size: 16px;
+      }
+    }
+
+    /* Success animation */
+    @keyframes success {
+      0% { transform: scale(1); }
+      50% { transform: scale(1.05); }
+      100% { transform: scale(1); }
+    }
+
+    .success-animation {
+      animation: success 0.6s ease;
+    }
+
+    /* Drag and drop visual feedback */
+    .image-upload-area.drag-over::after {
+      content: '✨ Drop your image here!';
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      background: rgba(74, 144, 226, 0.9);
+      color: white;
+      padding: 16px 24px;
+      border-radius: 12px;
+      font-weight: 600;
+      font-size: 18px;
+      z-index: 10;
+    }
+
+    /* Loading spinner */
+    .loading-spinner {
+      width: 40px;
+      height: 40px;
+      border: 4px solid rgba(74, 144, 226, 0.2);
+      border-top: 4px solid #4a90e2;
+      border-radius: 50%;
+      animation: spin 1s linear infinite;
+      margin: 0 auto 16px;
+    }
+
+    /* Notification system */
+    .notification {
+      position: fixed;
+      top: 20px;
+      right: 20px;
+      background: white;
+      border-radius: 12px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
+      padding: 16px 20px;
+      z-index: 1000;
+      transform: translateX(400px);
+      transition: all 0.3s ease;
+      border-left: 4px solid #4a90e2;
+      max-width: 400px;
+    }
+
+    .notification.show {
+      transform: translateX(0);
+    }
+
+    .notification-success {
+      border-left-color: #28a745;
+    }
+
+    .notification-error {
+      border-left-color: #dc3545;
+    }
+
+    .notification-info {
+      border-left-color: #17a2b8;
+    }
+
+    .notification-content {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .notification-icon {
+      font-size: 20px;
+      flex-shrink: 0;
+    }
+
+    .notification-message {
+      font-size: 14px;
+      font-weight: 500;
+      color: #2c3e50;
+      line-height: 1.4;
+    }
+
+    /* Enhanced form validation */
+    .form-group.error input,
+    .form-group.error textarea,
+    .form-group.error select {
+      border-color: #dc3545;
+      box-shadow: 0 0 0 3px rgba(220, 53, 69, 0.1);
+    }
+
+    .form-group.success input,
+    .form-group.success textarea,
+    .form-group.success select {
+      border-color: #28a745;
+      box-shadow: 0 0 0 3px rgba(40, 167, 69, 0.1);
+    }
+
+    .error-message {
+      color: #dc3545;
+      font-size: 14px;
+      margin-top: 4px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .error-message::before {
+      content: '⚠️';
+      font-size: 12px;
+    }
+
+    /* Character counter */
+    .char-counter {
+      font-size: 12px;
+      color: #6c757d;
+      text-align: right;
+      margin-top: 4px;
+    }
+
+    .char-counter.warning {
+      color: #ffc107;
+    }
+
+    .char-counter.danger {
+      color: #dc3545;
+    }
+
+    /* Form progress indicator */
+    .form-progress {
+      position: absolute;
+      top: 0;
+      left: 0;
+      height: 4px;
+      background: linear-gradient(90deg, #4a90e2, #74b9ff);
+      border-radius: 2px;
+      transition: width 0.3s ease;
+    }
+
+    /* Mobile improvements */
+    @media (max-width: 480px) {
+      .notification {
+        right: 10px;
+        left: 10px;
+        max-width: none;
+      }
+      
+      .modal-header h2 {
+        font-size: 24px;
+      }
+      
+      .upload-placeholder h3 {
+        font-size: 18px;
+      }
+    }
+  </style>
+  <script>
+    (function() {
+      const token = localStorage.getItem('token') || localStorage.getItem('authToken');
+      if (!token) { window.location.href = 'login.html'; return; }
+      const select = document.getElementById('pinBoard');
+      const fileInput = document.getElementById('pinImageInput');
+      const preview = document.getElementById('pinImagePreview');
+      const publishBtn = document.getElementById('publishBtn');
+
+      // Load boards into dropdown
+      fetch('http://localhost:3002/api/boards', { headers: { 'Authorization': 'Bearer ' + token }})
+        .then(r => r.json())
+        .then(data => {
+          const boards = data.boards || [];
+          select.innerHTML = '<option value="">Choose a board</option>' + boards.map(b => `<option value="${b._id}">${b.title}</option>`).join('');
+        })
+        .catch(() => { select.innerHTML = '<option value="">Error loading boards</option>'; });
+
+      // Enable publish when required fields present
+      function validate() {
+        const titleInput = document.getElementById('pinTitle');
+        const titleValue = titleInput.value.trim();
+        
+        // Update character counters
+        updateCharCounter('titleCounter', titleValue.length, 100);
+        updateCharCounter('descCounter', document.getElementById('pinDescription').value.length, 500);
+        
+        // Validate form
+        if (fileInput.files.length && titleValue && select.value) {
+          publishBtn.disabled = false;
+        } else {
+          publishBtn.disabled = true;
+        }
+      }
+
+      function updateCharCounter(counterId, current, max) {
+        const counter = document.getElementById(counterId);
+        counter.textContent = `${current}/${max}`;
+        
+        if (current > max * 0.9) {
+          counter.className = 'char-counter danger';
+        } else if (current > max * 0.7) {
+          counter.className = 'char-counter warning';
+        } else {
+          counter.className = 'char-counter';
+        }
+      }
+
+      document.getElementById('pinTitle').addEventListener('input', validate);
+      document.getElementById('pinDescription').addEventListener('input', validate);
+      select.addEventListener('change', validate);
+
+      fileInput.addEventListener('change', function(e) {
+        const file = e.target.files[0];
+        if (!file) { 
+          preview.innerHTML = defaultPreview(); 
+          validate(); 
+          return; 
+        }
+        if (file.size > 20 * 1024 * 1024) { 
+          showNotification('Image must be less than 20MB', 'error'); 
+          fileInput.value=''; 
+          return; 
+        }
+        if (!file.type.startsWith('image/')) { 
+          showNotification('Please choose an image file', 'error'); 
+          fileInput.value=''; 
+          return; 
+        }
+        
+        // Show loading state
+        preview.innerHTML = `
+          <div class="upload-placeholder">
+            <div class="loading-spinner"></div>
+            <h3>Processing image...</h3>
+            <p>Please wait while we prepare your image</p>
+          </div>
+        `;
+        
+        const reader = new FileReader();
+        reader.onload = function(ev) {
+          setTimeout(() => {
+            preview.innerHTML = `<div class="image-preview pin-preview"><img src="${ev.target.result}" alt="Pin preview"></div>`;
+            preview.classList.add('success-animation');
+            setTimeout(() => preview.classList.remove('success-animation'), 600);
+            validate();
+          }, 500); // Small delay for better UX
+        };
+        reader.readAsDataURL(file);
+      });
+
+      // Enhanced drag and drop
+      ['dragenter', 'dragover', 'dragleave', 'drop'].forEach(eventName => {
+        preview.addEventListener(eventName, preventDefaults, false);
+      });
+
+      function preventDefaults(e) {
+        e.preventDefault();
+        e.stopPropagation();
+      }
+
+      ['dragenter', 'dragover'].forEach(eventName => {
+        preview.addEventListener(eventName, highlight, false);
+      });
+
+      ['dragleave', 'drop'].forEach(eventName => {
+        preview.addEventListener(eventName, unhighlight, false);
+      });
+
+      function highlight(e) {
+        preview.classList.add('drag-over');
+      }
+
+      function unhighlight(e) {
+        preview.classList.remove('drag-over');
+      }
+
+      preview.addEventListener('drop', handleDrop, false);
+
+      function handleDrop(e) {
+        const dt = e.dataTransfer;
+        const files = dt.files;
+        if (files.length > 0) {
+          fileInput.files = files;
+          fileInput.dispatchEvent(new Event('change'));
+        }
+      }
+
+      preview.addEventListener('click', function() { fileInput.click(); });
+
+      function defaultPreview() {
+        return `
+          <div class=\"upload-placeholder\">
+            <svg width=\"32\" height=\"32\" viewBox=\"0 0 24 24\" fill=\"currentColor\"><path d=\"M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm5 11h-4v4h-2v-4H7v-2h4V7h2v4h4v2z\"/></svg>
+            <h3>Choose a file</h3>
+            <p>Or drag and drop it here</p>
+            <div class=\"upload-hint\">High-quality .jpg under 20MB</div>
+          </div>`;
+      }
+
+      publishBtn.addEventListener('click', async function() {
+        const title = document.getElementById('pinTitle').value.trim();
+        const description = document.getElementById('pinDescription').value.trim();
+        const boardId = select.value;
+        const tags = (document.getElementById('pinTags').value || '').split(',').map(t => t.trim()).filter(Boolean);
+        
+        if (!title || !boardId || !fileInput.files.length) { 
+          showNotification('Please fill in all required fields', 'error'); 
+          return; 
+        }
+
+        // Show loading state
+        publishBtn.classList.add('loading');
+        publishBtn.disabled = true;
+
+        try {
+          // 1) Upload the image
+          const formData = new FormData();
+          formData.append('file', fileInput.files[0]);
+          const uploadRes = await fetch('http://localhost:3002/api/upload', {
+            method: 'POST',
+            headers: { 'Authorization': 'Bearer ' + token },
+            body: formData
+          });
+          if (!uploadRes.ok) throw new Error((await uploadRes.json()).message || 'Upload failed');
+          const { url } = await uploadRes.json();
+
+          // 2) Create the pin with returned image URL
+          const createRes = await fetch('http://localhost:3002/api/pins/boards/' + boardId + '/pins', {
+            method: 'POST',
+            headers: { 'Authorization': 'Bearer ' + token, 'Content-Type': 'application/json' },
+            body: JSON.stringify({ title, description, imageUrl: url, tags })
+          });
+          if (!createRes.ok) throw new Error((await createRes.json()).message || 'Failed to create pin');
+          
+          showNotification('Pin created successfully! Redirecting...', 'success');
+          setTimeout(() => {
+            window.location.href = 'boards.html?view=pins&toast=pinCreated';
+          }, 1500);
+          
+        } catch (e) {
+          console.error('Upload error:', e);
+          
+          // Fallback: store locally so user still sees the pin in feed
+          try {
+            const toDataUrl = (file) => new Promise((resolve, reject) => {
+              const reader = new FileReader();
+              reader.onload = () => resolve(reader.result);
+              reader.onerror = reject;
+              reader.readAsDataURL(file);
+            });
+            const imageUrl = await toDataUrl(fileInput.files[0]);
+            const localPins = JSON.parse(localStorage.getItem('inspo:localPins') || '[]');
+            const id = 'local-' + Date.now();
+            localPins.unshift({ id, title, description, imageUrl, tags, boardId, _local: true });
+            localStorage.setItem('inspo:localPins', JSON.stringify(localPins));
+            
+            showNotification('Pin saved locally! Redirecting...', 'info');
+            setTimeout(() => {
+              window.location.href = 'boards.html?view=pins&toast=pinCreated';
+            }, 1500);
+          } catch (localError) {
+            showNotification('Failed to create pin. Please try again.', 'error');
+            publishBtn.classList.remove('loading');
+            publishBtn.disabled = false;
+          }
+        }
+      });
+
+      // Notification system
+      function showNotification(message, type = 'info') {
+        const notification = document.createElement('div');
+        notification.className = `notification notification-${type}`;
+        notification.innerHTML = `
+          <div class="notification-content">
+            <span class="notification-icon">${type === 'success' ? '✅' : type === 'error' ? '❌' : 'ℹ️'}</span>
+            <span class="notification-message">${message}</span>
+          </div>
+        `;
+        
+        document.body.appendChild(notification);
+        
+        // Animate in
+        setTimeout(() => notification.classList.add('show'), 100);
+        
+        // Remove after 4 seconds
+        setTimeout(() => {
+          notification.classList.remove('show');
+          setTimeout(() => notification.remove(), 300);
+        }, 4000);
+      }
+    })();
+  </script>
+</body>
+</html>

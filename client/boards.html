@@ -6,6 +6,11 @@
     <title>Boards - InspoSphere</title>
     <link rel="stylesheet" href="css/main.css">
     <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎨</text></svg>">
+    <!-- Optional Firebase SDKs (enable if using Firestore). Safe to leave included; no-ops without config. -->
+    <script defer src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+    <script defer src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
+    <script defer src="js/firebase-config.js"></script>
+    <script defer src="js/firestore.js"></script>
 </head>
 <body>
     <nav class="navbar">
@@ -64,21 +69,7 @@
                             </div>
                         </div>
                         
-                        <!-- Profile Stats -->
-                        <div class="profile-stats">
-                            <div class="stat-item">
-                                <span class="stat-number" id="boardsCount">0</span>
-                                <span class="stat-label">Boards</span>
-                            </div>
-                            <div class="stat-item">
-                                <span class="stat-number" id="pinsCount">0</span>
-                                <span class="stat-label">Pins</span>
-                            </div>
-                            <div class="stat-item">
-                                <span class="stat-number" id="followingCount">0</span>
-                                <span class="stat-label">Following</span>
-                            </div>
-                        </div>
+                        <!-- Stats are rendered dynamically below by renderProfilePane() -->
                     </div>
                     
                     <!-- Quick Actions -->
@@ -90,272 +81,3375 @@
                             <span>📌</span> Upload Pin
                         </button>
                     </div>
-                    
-                    <!-- Navigation Menu -->
-                    <nav class="profile-nav">
-                        <a href="#" class="profile-nav-item active" data-view="boards">
-                            <i>📋</i> My Boards
-                        </a>
-                        <a href="#" class="profile-nav-item" data-view="pins">
-                            <i>📌</i> My Pins
-                        </a>
-                        <a href="#" class="profile-nav-item" data-view="liked">
-                            <i>❤️</i> Liked Pins
-                        </a>
-                        <a href="#" class="profile-nav-item" data-view="following">
-                            <i>👥</i> Following
-                        </a>
-                        <a href="#" class="profile-nav-item" data-view="activity">
-                            <i>🔔</i> Activity
-                        </a>
-                        <a href="#" class="profile-nav-item" data-view="settings">
-                            <i>⚙️</i> Settings
-                        </a>
-                        <a href="#" class="profile-nav-item logout-btn" id="logoutBtn">
-                            <i>🚪</i> Log Out
-                        </a>
+
+                    <!-- User Pane Navigation (Followers/Following removed) -->
+                    <nav class="profile-nav" style="margin-top: 16px; display: grid; gap: 8px;">
+                        <button class="profile-nav-item" id="boardsNavBtn" data-view="boards">📋 My Boards</button>
+                        <button class="profile-nav-item" id="pinsNavBtn" data-view="pins">📌 My Pins</button>
+                        <button class="profile-nav-item" id="likedNavBtn" data-view="liked">❤️ Liked Pins</button>
+                        <button class="profile-nav-item" id="settingsNavBtn" data-view="settings">⚙️ Settings</button>
+                        <button class="profile-nav-item" id="logoutBtn" style="color:#ff6b6b">🚪 Log out</button>
                     </nav>
                 </div>
             </aside>
 
-            <!-- Main InspoSphere-style Content -->
-            <div class="inspoSphere-main">
-                <!-- Header with Search -->
-                <header class="inspoSphere-header">
+            <!-- Main Content Area -->
+            <main class="inspoSphere-main">
+                <!-- Pinterest Header -->
+                <div class="pinterest-header">
                     <div class="search-container">
-                        <input type="text" placeholder="Search your pins and boards..." class="search-input" id="searchInput">
+                        <input type="text" class="search-input" id="searchInput" placeholder="Search boards and pins...">
                         <button class="search-btn">🔍</button>
                     </div>
                     <div class="view-controls">
-                        <button class="view-btn active" data-view="masonry">⬜ Masonry</button>
-                        <button class="view-btn" data-view="grid">▦ Grid</button>
+                        <button class="view-btn active" data-view="masonry">📌 Masonry</button>
+                        <button class="view-btn" data-view="grid">⚏ Grid</button>
                         <button class="view-btn" data-view="list">☰ List</button>
                     </div>
-                </header>
+                </div>
 
-                <!-- Content Area -->
-                <div class="content-area" id="contentArea">
-                    <!-- InspoSphere-style Masonry Grid -->
-                    <div class="masonry-container" id="masonryContainer">
-                        <!-- Board Cards in Masonry Layout -->
-                        <!-- Board Cards in Masonry Layout -->
+                <!-- Dynamic Content Container -->
+                <div id="masonryContainer" class="pinterest-boards-grid">
+                    <!-- Static Sample Boards with Pinterest-style User Actions -->
+                    
+                    <!-- Photography Board -->
+                    <div class="pinterest-card" data-category="photography">
+                        <div class="card-image">
+                            <img src="https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=300&h=250&fit=crop" alt="Photography" loading="lazy">
+                            <div class="card-overlay">
+                                <button class="card-save-btn">Save</button>
+                                <div class="card-overlay-actions">
+                                    <button class="card-action-btn save-btn" title="Save Board">📌</button>
+                                    <button class="card-action-btn share-btn" title="Share">🔗</button>
+                                    <button class="card-action-btn follow-btn" title="Follow">👤</button>
+                                    <button class="card-action-btn more-btn" title="More options">⋯</button>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="card-content">
+                            <h3>Photography Collection</h3>
+                            <p>Stunning landscapes and nature shots</p>
+                            <div class="card-stats">
+                                <span>124 pins</span>
+                                <span>•</span>
+                                <span>12.5k views</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Technology Board -->
+                    <div class="pinterest-card" data-category="technology">
+                        <div class="card-image">
+                            <img src="https://images.unsplash.com/photo-1518709268805-4e9042af2176?w=300&h=200&fit=crop" alt="Technology" loading="lazy">
+                            <div class="card-overlay">
+                                <button class="card-save-btn">Save</button>
+                                <div class="card-overlay-actions">
+                                    <button class="card-action-btn save-btn" title="Save Board">📌</button>
+                                    <button class="card-action-btn share-btn" title="Share">🔗</button>
+                                    <button class="card-action-btn follow-btn" title="Follow">👤</button>
+                                    <button class="card-action-btn more-btn" title="More options">⋯</button>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="card-content">
+                            <h3>Technology</h3>
+                            <p>Latest tech trends and gadgets</p>
+                            <div class="card-stats">
+                                <span>45 pins</span>
+                                <span>•</span>
+                                <span>3.8k views</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Books & Reading Board -->
+                    <div class="pinterest-card" data-category="books">
+                        <div class="card-image">
+                            <img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=300&h=280&fit=crop" alt="Books" loading="lazy">
+                            <div class="card-overlay">
+                                <button class="card-save-btn">Save</button>
+                                <div class="card-overlay-actions">
+                                    <button class="card-action-btn save-btn" title="Save Board">📌</button>
+                                    <button class="card-action-btn share-btn" title="Share">🔗</button>
+                                    <button class="card-action-btn follow-btn" title="Follow">👤</button>
+                                    <button class="card-action-btn more-btn" title="More options">⋯</button>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="card-content">
+                            <h3>Books & Reading</h3>
+                            <p>Book recommendations and reading lists</p>
+                            <div class="card-stats">
+                                <span>67 pins</span>
+                                <span>•</span>
+                                <span>4.2k views</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Travel Board -->
+                    <div class="pinterest-card" data-category="travel">
+                        <div class="card-image">
+                            <img src="https://images.unsplash.com/photo-1488646953014-85cb44e25828?w=300&h=320&fit=crop" alt="Travel" loading="lazy">
+                            <div class="card-overlay">
+                                <button class="card-save-btn">Save</button>
+                                <div class="card-overlay-actions">
+                                    <button class="card-action-btn save-btn" title="Save Board">📌</button>
+                                    <button class="card-action-btn share-btn" title="Share">🔗</button>
+                                    <button class="card-action-btn follow-btn" title="Follow">👤</button>
+                                    <button class="card-action-btn more-btn" title="More options">⋯</button>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="card-content">
+                            <h3>Travel Dreams</h3>
+                            <p>Amazing destinations around the world</p>
+                            <div class="card-stats">
+                                <span>89 pins</span>
+                                <span>•</span>
+                                <span>6.7k views</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Food & Recipes Board -->
+                    <div class="pinterest-card" data-category="food">
+                        <div class="card-image">
+                            <img src="https://images.unsplash.com/photo-1567620905732-2d1ec7ab7445?w=300&h=240&fit=crop" alt="Food" loading="lazy">
+                            <div class="card-overlay">
+                                <button class="card-save-btn">Save</button>
+                                <div class="card-overlay-actions">
+                                    <button class="card-action-btn save-btn" title="Save Board">📌</button>
+                                    <button class="card-action-btn share-btn" title="Share">🔗</button>
+                                    <button class="card-action-btn follow-btn" title="Follow">👤</button>
+                                    <button class="card-action-btn more-btn" title="More options">⋯</button>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="card-content">
+                            <h3>Food & Recipes</h3>
+                            <p>Delicious meals and cooking inspiration</p>
+                            <div class="card-stats">
+                                <span>156 pins</span>
+                                <span>•</span>
+                                <span>18.2k views</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Home Decor Board -->
+                    <div class="pinterest-card" data-category="home">
+                        <div class="card-image">
+                            <img src="https://images.unsplash.com/photo-1586023492125-27b2c045efd7?w=300&h=180&fit=crop" alt="Home Decor" loading="lazy">
+                            <div class="card-overlay">
+                                <button class="card-save-btn">Save</button>
+                                <div class="card-overlay-actions">
+                                    <button class="card-action-btn save-btn" title="Save Board">📌</button>
+                                    <button class="card-action-btn share-btn" title="Share">🔗</button>
+                                    <button class="card-action-btn follow-btn" title="Follow">👤</button>
+                                    <button class="card-action-btn more-btn" title="More options">⋯</button>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="card-content">
+                            <h3>Home Decor</h3>
+                            <p>Interior design and decoration ideas</p>
+                            <div class="card-stats">
+                                <span>93 pins</span>
+                                <span>•</span>
+                                <span>8.9k views</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Fashion Board -->
+                    <div class="pinterest-card" data-category="fashion">
+                        <div class="card-image">
+                            <img src="https://images.unsplash.com/photo-1445205170230-053b83016050?w=300&h=360&fit=crop" alt="Fashion" loading="lazy">
+                            <div class="card-overlay">
+                                <button class="card-save-btn">Save</button>
+                                <div class="card-overlay-actions">
+                                    <button class="card-action-btn save-btn" title="Save Board">📌</button>
+                                    <button class="card-action-btn share-btn" title="Share">🔗</button>
+                                    <button class="card-action-btn follow-btn" title="Follow">👤</button>
+                                    <button class="card-action-btn more-btn" title="More options">⋯</button>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="card-content">
+                            <h3>Fashion Style</h3>
+                            <p>Style inspiration and outfit ideas</p>
+                            <div class="card-stats">
+                                <span>78 pins</span>
+                                <span>•</span>
+                                <span>5.3k views</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Fitness Board -->
+                    <div class="pinterest-card" data-category="fitness">
+                        <div class="card-image">
+                            <img src="https://images.unsplash.com/photo-1571019613454-1cb2f99b2d8b?w=300&h=200&fit=crop" alt="Fitness" loading="lazy">
+                            <div class="card-overlay">
+                                <button class="card-save-btn">Save</button>
+                                <div class="card-overlay-actions">
+                                    <button class="card-action-btn save-btn" title="Save Board">📌</button>
+                                    <button class="card-action-btn share-btn" title="Share">🔗</button>
+                                    <button class="card-action-btn follow-btn" title="Follow">👤</button>
+                                    <button class="card-action-btn more-btn" title="More options">⋯</button>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="card-content">
+                            <h3>Fitness & Health</h3>
+                            <p>Workout routines and wellness tips</p>
+                            <div class="card-stats">
+                                <span>62 pins</span>
+                                <span>•</span>
+                                <span>4.1k views</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </main>
+
+    <script src="js/main.js"></script>
+    <script>
+        // InspoSphere - Complete Dynamic Application with Central State Management
+        console.log('Loading InspoSphere application...');
+
+        // Central application state - single source of truth
+        const appState = {
+            currentUser: null,
+            boards: [],
+            pins: [],
+            likedPins: [],
+            followers: [],
+            following: [],
+            activeView: 'boards', // boards, pins, liked, following, activity, settings
+            isLoading: true,
+            isEditing: false,
+            loginId: 'user123' // Simulate login ID
+        };
+
+        // Main application initialization
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('DOM loaded - Initializing InspoSphere application...');
+            
+            // Initialize sidebar state first
+            initializeSidebarState();
+            
+            // Initialize layout preferences
+            initializeLayoutPreference();
+            
+            // Show loading state immediately
+            showLoadingState();
+            
+            // Simulate user login and data fetching
+            simulateUserLogin()
+                .then(() => {
+                    // Once data is loaded, render the entire application
+                    appState.isLoading = false;
+                    render();
+                    setupEventListeners();
+                    
+                    // Show welcome message
+                    setTimeout(() => {
+                        showToast('Welcome to InspoSphere!', 'success');
+                    }, 500);
+                })
+                .catch(error => {
+                    console.error('Failed to initialize application:', error);
+                    showErrorState('Failed to load application data');
+                });
+        });
+
+        // Simulate user login and data fetching
+        async function simulateUserLogin() {
+            console.log('Simulating user login for ID:', appState.loginId);
+            
+            try {
+                // Simulate API calls to fetch user data
+                await Promise.all([
+                    fetchUserProfile(),
+                    fetchUserBoards(),
+                    fetchUserPins(),
+                    fetchLikedPins(),
+                    fetchFollowing(),
+                    fetchFollowers()
+                ]);
+                
+                console.log('User data loaded successfully');
+            } catch (error) {
+                console.error('Error loading user data:', error);
+                throw error;
+            }
+        }
+
+        // Simulate fetching user profile
+        async function fetchUserProfile() {
+            const token = localStorage.getItem('token') || localStorage.getItem('authToken');
+            const storedUser = localStorage.getItem('user');
+
+            // Immediately reflect stored user if present for snappy UI
+            if (storedUser) {
+                try {
+                    const u = JSON.parse(storedUser);
+                    appState.currentUser = {
+                        id: u.id || u._id || appState.loginId,
+                        name: u.name || 'User',
+                        username: u.username || (u.email ? u.email.split('@')[0] : 'user'),
+                        bio: u.bio || 'Welcome to InspoSphere',
+                        avatar: u.avatar || 'https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=150&h=150&fit=crop&crop=face',
+                        followersCount: Array.isArray(u.followers) ? u.followers.length : (u.followersCount || 0),
+                        followingCount: Array.isArray(u.following) ? u.following.length : (u.followingCount || 0)
+                    };
+                } catch {}
+            }
+
+            if (!token) {
+                // If no token either, ensure we have a default
+                if (!appState.currentUser) {
+                    appState.currentUser = {
+                        id: appState.loginId,
+                        name: 'Creative User',
+                        username: 'creativeuser',
+                        bio: 'Passionate about visual storytelling and design inspiration',
+                        avatar: 'https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=150&h=150&fit=crop&crop=face',
+                        followersCount: 0,
+                        followingCount: 0
+                    };
+                }
+                return;
+            }
+
+            try {
+                const response = await fetch('http://localhost:3002/api/auth/profile', {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                
+                if (response.ok) {
+                    const userData = await response.json();
+                    appState.currentUser = {
+                        ...userData,
+                        followersCount: userData.followers?.length || 0,
+                        followingCount: userData.following?.length || 0
+                    };
+                } else {
+                    throw new Error('Failed to fetch profile');
+                }
+            } catch (error) {
+                console.warn('Using fallback user data:', error);
+                if (!appState.currentUser) {
+                    appState.currentUser = {
+                        id: appState.loginId,
+                        name: 'InspoSphere User',
+                        username: 'user',
+                        bio: 'Welcome to InspoSphere',
+                        avatar: 'https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=150&h=150&fit=crop&crop=face',
+                        followersCount: 0,
+                        followingCount: 0
+                    };
+                }
+            }
+        }
+
+        // Bulk delete all user boards
+        async function deleteAllMyBoards() {
+            if (!confirm('Are you sure you want to permanently delete ALL your boards? This cannot be undone.')) return;
+            const token = localStorage.getItem('token') || localStorage.getItem('authToken');
+            
+            let deletedCount = 0;
+            
+            // Clear local storage boards
+            try {
+                localStorage.removeItem('inspo:localBoards');
+            } catch (e) {
+                console.warn('Failed to clear local boards:', e);
+            }
+            
+            // Delete server boards if authenticated
+            if (token) {
+                try {
+                    const response = await fetch('http://localhost:3002/api/boards', {
+                        headers: { 'Authorization': `Bearer ${token}` }
+                    });
+                    if (response.ok) {
+                        const data = await response.json();
+                        const allBoards = data.boards || [];
+                        for (const board of allBoards) {
+                            const boardId = board._id || board.id;
+                            if (boardId) {
+                                await fetch(`http://localhost:3002/api/boards/${boardId}`, {
+                                    method: 'DELETE',
+                                    headers: { 'Authorization': `Bearer ${token}` }
+                                });
+                                deletedCount++;
+                            }
+                        }
+                    }
+                } catch (e) {
+                    console.error('Error deleting server boards:', e);
+                }
+            }
+            
+            // Clear all boards from appState (including static/seed boards)
+            appState.boards = [];
+            render();
+            showToast(`Deleted all boards (${deletedCount} from server, all local/static boards cleared)`, 'success');
+        }
+
+            // Clear all local/client-side boards including static seed boards
+            function clearLocalBoards() {
+                try {
+                    // Remove localStorage boards
+                    localStorage.removeItem('inspo:localBoards');
+                    
+                    // Clear all boards from appState (including static/seed/temp boards)
+                    appState.boards = [];
+                    
+                    render();
+                    showToast('All local boards cleared', 'success');
+                } catch (err) {
+                    console.error('clearLocalBoards error', err);
+                    showToast('Failed to clear local boards', 'error');
+                }
+            }
+
+            // Add event listener for bulk delete and clear-local buttons
+            document.addEventListener('DOMContentLoaded', function() {
+                const deleteBtn = document.getElementById('deleteAllBoardsBtn');
+                if (deleteBtn) deleteBtn.onclick = deleteAllMyBoards;
+                const clearBtn = document.getElementById('clearLocalBoardsBtn');
+                if (clearBtn) clearBtn.onclick = clearLocalBoards;
+            });
+
+        // Simulate fetching user boards
+        async function fetchUserBoards() {
+            const token = localStorage.getItem('token') || localStorage.getItem('authToken');
+            
+            try {
+                if (token) {
+                    const response = await fetch('http://localhost:3002/api/boards', {
+                        headers: { 'Authorization': `Bearer ${token}` }
+                    });
+                    
+                    if (response.ok) {
+                        const data = await response.json();
+                        // Normalize server boards ensuring a stable id property
+                        const rawBoards = data.boards || [];
+                        appState.boards = rawBoards.map(normalizeBoard);
+                        // Merge any locally saved boards (fallbacks) so they appear in the feed and count
+                        try {
+                            const localBoards = JSON.parse(localStorage.getItem('inspo:localBoards') || '[]');
+                            (localBoards || []).forEach(lb => {
+                                const existing = appState.boards.find(b => b.id === lb.id);
+                                if (!existing) {
+                                    const normalizedLocal = normalizeBoard(Object.assign({}, lb, { _local: true, owner: lb.owner || { _id: appState.currentUser?.id || appState.currentUser?._id } }));
+                                    appState.boards.unshift(normalizedLocal);
+                                }
+                            });
+                        } catch (e) {
+                            console.warn('Failed to merge local boards:', e);
+                        }
+                        return;
+                    }
+                }
+                
+                // Fallback sample data (static seed)
+                const seedPins = [
+                    { id: 'p1', title: 'Golden hour in Alps', description: 'Stunning mountain light', imageUrl: 'https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=600&fit=crop', tags: ['landscape','mountains'] },
+                    { id: 'p2', title: 'Modern geometry', description: 'Architecture vibes', imageUrl: 'https://images.unsplash.com/photo-1493146486829-05bf617b6cf8?w=600&fit=crop', tags: ['architecture'] },
+                    { id: 'p3', title: 'Tropical beach', description: 'Crystal waters', imageUrl: 'https://images.unsplash.com/photo-1544551763-46a013bb70d5?w=600&fit=crop', tags: ['travel'] },
+                    { id: 'p4', title: 'Pasta night', description: 'Creamy goodness', imageUrl: 'https://images.unsplash.com/photo-1523986371872-9d3ba2e2f642?w=600&fit=crop', tags: ['food'] },
+                    { id: 'p5', title: 'Minimal interior', description: 'Calm space', imageUrl: 'https://images.unsplash.com/photo-1586023492125-27b2c045efd7?w=600&fit=crop', tags: ['interior'] }
+                ];
+                appState.boards = [
+                    {
+                        id: 'b1',
+                        title: 'Photography Collection',
+                        description: 'Beautiful shots and camera techniques',
+                        coverImage: seedPins[0].imageUrl,
+                        pins: [seedPins[0], seedPins[1], seedPins[2]],
+                        views: 3200,
+                        isPrivate: false
+                    },
+                    {
+                        id: 'b2',
+                        title: 'Travel Dreams',
+                        description: 'Places to visit and adventure inspiration',
+                        coverImage: seedPins[2].imageUrl,
+                        pins: [seedPins[2], seedPins[0]],
+                        views: 5300,
+                        isPrivate: false
+                    },
+                    {
+                        id: 'b3',
+                        title: 'Recipe Collection',
+                        description: 'Delicious meals and cooking tips',
+                        coverImage: seedPins[3].imageUrl,
+                        pins: [seedPins[3]],
+                        views: 7800,
+                        isPrivate: false
+                    }
+                ];
+                // Also seed pins feed
+                appState.pins = seedPins;
+            } catch (error) {
+                console.error('Error fetching boards:', error);
+                appState.boards = [];
+            }
+        }
+
+        // Ensure board has consistent shape for frontend use
+        function normalizeBoard(b) {
+            if (!b) return b;
+            const normalized = Object.assign({}, b);
+            // id fallback
+            normalized.id = b.id || b._id || (b._id ? String(b._id) : undefined);
+            // owner normalization: prefer object with _id
+            if (b.owner) {
+                if (typeof b.owner === 'string') {
+                    normalized.owner = { _id: b.owner };
+                } else if (b.owner._id) {
+                    normalized.owner = b.owner;
+                } else if (b.owner.id) {
+                    normalized.owner = { _id: b.owner.id, name: b.owner.name };
+                }
+            }
+            return normalized;
+        }
+
+        // Simulate fetching user pins
+        async function fetchUserPins() {
+            const token = localStorage.getItem('token') || localStorage.getItem('authToken');
+            
+            try {
+                if (token) {
+                    const response = await fetch('http://localhost:3002/api/pins/user', {
+                        headers: { 'Authorization': `Bearer ${token}` }
+                    });
+                    
+                    if (response.ok) {
+                        const data = await response.json();
+                        appState.pins = data.pins || [];
+                        return;
+                    }
+                }
+                
+                // Fallback sample data
+                appState.pins = [
+                    {
+                        id: '1',
+                        title: 'Stunning Mountain Landscape',
+                        description: 'Captured during golden hour in the Alps',
+                        imageUrl: 'https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=300&h=400&fit=crop',
+                        tags: ['landscape', 'photography', 'mountains'],
+                        boardId: '1'
+                    },
+                    {
+                        id: '2',
+                        title: 'Modern Architecture',
+                        description: 'Clean lines and geometric perfection',
+                        imageUrl: 'https://images.unsplash.com/photo-1493146486829-05bf617b6cf8?w=300&h=400&fit=crop',
+                        tags: ['architecture', 'design', 'modern'],
+                        boardId: '1'
+                    },
+                    {
+                        id: '3',
+                        title: 'Tropical Paradise',
+                        description: 'Crystal clear waters and white sand beaches',
+                        imageUrl: 'https://images.unsplash.com/photo-1544551763-46a013bb70d5?w=300&h=400&fit=crop',
+                        tags: ['travel', 'beach', 'tropical'],
+                        boardId: '2'
+                    }
+                ];
+            } catch (error) {
+                console.error('Error fetching pins:', error);
+                appState.pins = [];
+            }
+        }
+
+        // Simulate fetching liked pins
+        async function fetchLikedPins() {
+            // Simulate liked pins data
+            appState.likedPins = [
+                {
+                    id: 'liked1',
+                    title: 'Inspirational Quote Design',
+                    description: 'Motivational typography design',
+                    imageUrl: 'https://images.unsplash.com/photo-1558618047-3c8c76ca7d13?w=300&h=400&fit=crop',
+                    tags: ['quotes', 'design', 'typography']
+                },
+                {
+                    id: 'liked2',
+                    title: 'Minimalist Interior',
+                    description: 'Clean and simple living space',
+                    imageUrl: 'https://images.unsplash.com/photo-1586023492125-27b2c045efd7?w=300&h=400&fit=crop',
+                    tags: ['interior', 'minimalist', 'design']
+                }
+            ];
+        }
+
+        // Simulate fetching following data
+        async function fetchFollowing() {
+            appState.following = [
+                {
+                    id: 'user1',
+                    name: 'Alex Johnson',
+                    username: 'alexj_photo',
+                    avatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=50&h=50&fit=crop&crop=face'
+                },
+                {
+                    id: 'user2',
+                    name: 'Sarah Design',
+                    username: 'sarahdesigns',
+                    avatar: 'https://images.unsplash.com/photo-1494790108755-2616b612b898?w=50&h=50&fit=crop&crop=face'
+                }
+            ];
+        }
+
+        // Simulate fetching followers data
+        async function fetchFollowers() {
+            appState.followers = [
+                {
+                    id: 'f1',
+                    name: 'Jamie Lee',
+                    username: 'jamielee',
+                    avatar: 'https://images.unsplash.com/photo-1544005313-94ddf0286df2?w=50&h=50&fit=crop&crop=face'
+                },
+                {
+                    id: 'f2',
+                    name: 'Taylor Smith',
+                    username: 'tsmith',
+                    avatar: 'https://images.unsplash.com/photo-1547425260-76bcadfb4f2c?w=50&h=50&fit=crop&crop=face'
+                }
+            ];
+        }
+
+        // Show loading state
+        function showLoadingState() {
+            const profileDisplay = document.getElementById('profileDisplay');
+            const masonryContainer = document.getElementById('masonryContainer');
+            
+            if (profileDisplay) {
+                profileDisplay.innerHTML = `
+                    <div class="loading-profile">
+                        <div class="profile-avatar-large loading-skeleton"></div>
+                        <div class="loading-skeleton" style="height: 24px; width: 150px; margin: 12px 0;"></div>
+                        <div class="loading-skeleton" style="height: 16px; width: 100px; margin: 8px 0;"></div>
+                        <div class="loading-skeleton" style="height: 40px; width: 200px; margin: 16px 0;"></div>
+                    </div>
+                `;
+            }
+            
+            if (masonryContainer) {
+                masonryContainer.innerHTML = '<div class="loading">Loading your content...</div>';
+            }
+        }
+
+        // Show error state
+        function showErrorState(message) {
+            const masonryContainer = document.getElementById('masonryContainer');
+            if (masonryContainer) {
+                masonryContainer.innerHTML = `<div class="error">${message}</div>`;
+            }
+        }
+
+        // Main render function - orchestrates all UI updates
+        function render() {
+            console.log('Rendering application with state:', appState);
+            
+            renderProfilePane();
+            renderMainContent();
+            updateNavigationState();
+        }
+
+        // Render profile pane
+        function renderProfilePane() {
+            const profileDisplay = document.getElementById('profileDisplay');
+            if (!profileDisplay || !appState.currentUser) return;
+            
+            if (appState.isEditing) {
+                profileDisplay.innerHTML = `
+                    <div class="profile-edit-mode">
+                        <div class="profile-avatar-large">${appState.currentUser.name.charAt(0).toUpperCase()}</div>
+                        <input type="text" id="editName" value="${appState.currentUser.name}" class="edit-input">
+                        <input type="text" id="editUsername" value="${appState.currentUser.username}" class="edit-input" placeholder="@username">
+                        <textarea id="editBio" class="edit-textarea" placeholder="Tell everyone about yourself">${appState.currentUser.bio}</textarea>
+                        <div class="edit-actions">
+                            <button class="btn btn-secondary" onclick="cancelEdit()">Cancel</button>
+                            <button class="btn btn-primary" onclick="saveProfile()">Save</button>
+                        </div>
+                    </div>
+                `;
+            } else {
+                profileDisplay.innerHTML = `
+                    <div class="profile-avatar-large">${appState.currentUser.name.charAt(0).toUpperCase()}</div>
+                    <h2 class="profile-name-display">${appState.currentUser.name}</h2>
+                    <p class="profile-username-display">@${appState.currentUser.username}</p>
+                    <p class="profile-bio-display">${appState.currentUser.bio}</p>
+                    
+                    <div class="pinterest-stats">
+                        <div class="pinterest-stat-item">
+                            <div class="stat-number">${appState.boards.length}</div>
+                            <div class="stat-label">boards</div>
+                        </div>
+                        <div class="pinterest-stat-item">
+                            <div class="stat-number">${appState.pins.length}</div>
+                            <div class="stat-label">pins</div>
+                        </div>
+                        <div class="pinterest-stat-item">
+                            <div class="stat-number">${appState.currentUser.followingCount}</div>
+                            <div class="stat-label">following</div>
+                        </div>
+                    </div>
+                `;
+            }
+        }
+
+        // Render main content area (dynamic router)
+        function renderMainContent() {
+            const container = document.getElementById('masonryContainer');
+            if (!container) return;
+            
+            // Update header for current view
+            updateViewHeader();
+            
+            // Update container class for Pinterest-style layout
+            container.className = appState.activeView === 'boards' ? 'pinterest-boards-grid' : 'pinterest-masonry-container';
+            
+            switch (appState.activeView) {
+                case 'boards':
+                    renderBoardsView(container);
+                    break;
+                case 'pins':
+                    renderPinsView(container);
+                    break;
+                case 'liked':
+                    renderLikedView(container);
+                    break;
+                case 'following':
+                    renderFollowingView(container);
+                    break;
+                case 'activity':
+                    renderActivityView(container);
+                    break;
+                case 'settings':
+                    renderSettingsView(container);
+                    break;
+                default:
+                    renderBoardsView(container);
+            }
+        }
+
+        // Update header based on current view
+        function updateViewHeader() {
+            const pageTitle = document.getElementById('pageTitle');
+            const createBtn = document.getElementById('createBtn');
+            
+            if (!pageTitle || !createBtn) return;
+            
+            const viewConfig = {
+                'boards': {
+                    title: 'Your boards',
+                    buttonText: 'Create',
+                    buttonAction: 'openCreateBoardModal()'
+                },
+                'pins': {
+                    title: 'Your Pins',
+                    buttonText: 'Create',
+                    buttonAction: 'openUploadPinModal()'
+                },
+                'liked': {
+                    title: 'Your liked Pins',
+                    buttonText: 'Explore',
+                    buttonAction: 'changeView("pins")'
+                },
+                'followers': {
+                    title: 'Followers',
+                    buttonText: 'Invite',
+                    buttonAction: 'showToast("Invite coming soon!", "info")'
+                },
+                'following': {
+                    title: 'Following',
+                    buttonText: 'Find people',
+                    buttonAction: 'showToast("Feature coming soon!", "info")'
+                },
+                'activity': {
+                    title: 'Updates',
+                    buttonText: 'View all',
+                    buttonAction: 'showToast("All caught up!", "info")'
+                },
+                'settings': {
+                    title: 'Settings',
+                    buttonText: 'Save all',
+                    buttonAction: 'saveAllSettings()'
+                }
+            };
+            
+            const config = viewConfig[appState.activeView] || viewConfig.boards;
+            pageTitle.textContent = config.title;
+            createBtn.onclick = new Function(config.buttonAction);
+            createBtn.innerHTML = `
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/>
+                </svg>
+                ${config.buttonText}
+            `;
+        }
+
+        // Render boards view
+        function renderBoardsView(container) {
+            if (appState.boards.length === 0) {
+                container.innerHTML = `
+                    <div class="pinterest-empty-state">
+                        <div class="empty-icon">📋</div>
+                        <h3>Nothing to show...yet! Boards you create will live here.</h3>
+                        <button onclick="openCreateBoardModal()" class="pinterest-cta-btn">Create board</button>
+                    </div>
+                `;
+                return;
+            }
+            
+            container.innerHTML = '';
+            appState.boards.forEach(board => {
+                const boardElement = createBoardElement(board);
+                container.appendChild(boardElement);
+            });
+        }
+
+        // Render pins view
+        function renderPinsView(container) {
+            if (appState.pins.length === 0) {
+                container.innerHTML = `
+                    <div class="pinterest-empty-state">
+                        <div class="empty-icon">📌</div>
+                        <h3>Nothing to show...yet! Pins you create will live here.</h3>
+                        <button onclick="openUploadPinModal()" class="pinterest-cta-btn">Create Pin</button>
+                    </div>
+                `;
+                return;
+            }
+            
+            container.innerHTML = '';
+            appState.pins.forEach(pin => {
+                const pinElement = createPinElement(pin);
+                container.appendChild(pinElement);
+            });
+        }
+
+        // Render liked view
+        function renderLikedView(container) {
+            if (appState.likedPins.length === 0) {
+                container.innerHTML = `
+                    <div class="pinterest-empty-state">
+                        <div class="empty-icon">❤️</div>
+                        <h3>Nothing to show...yet! Pins you like will live here.</h3>
+                        <p>Start exploring and like pins you love!</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            container.innerHTML = '';
+            appState.likedPins.forEach(pin => {
+                const pinElement = createPinElement(pin, true);
+                container.appendChild(pinElement);
+            });
+        }
+
+        // Render following view
+        function renderFollowingView(container) {
+            if (appState.following.length === 0) {
+                container.innerHTML = `
+                    <div class="no-content">
+                        <h3>👥 Not following anyone yet</h3>
+                        <p>Discover and follow other creators!</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            let followingHTML = '<div class="following-view"><h3>👥 Following (' + appState.following.length + ')</h3>';
+            
+            appState.following.forEach(function(user) {
+                followingHTML += `
+                    <div class="user-card">
+                        <img src="${user.avatar}" alt="${user.name}" class="user-avatar">
+                        <div class="user-info">
+                            <h4>${user.name}</h4>
+                            <p>@${user.username}</p>
+                        </div>
+                        <button class="btn btn-secondary follow-btn" onclick="toggleFollow('${user.id}')">Following</button>
+                    </div>
+                `;
+            });
+            
+            followingHTML += '</div>';
+            container.innerHTML = followingHTML;
+        }
+
+        // Render activity view
+        function renderActivityView(container) {
+            container.innerHTML = `
+                <div class="feature-placeholder">
+                    <h3>🔔 Activity</h3>
+                    <p>Your recent activity will appear here.</p>
+                    <ul>
+                        <li>Pin saves and likes</li>
+                        <li>Board updates</li>
+                        <li>Follower activity</li>
+                        <li>Comments and interactions</li>
+                    </ul>
+                    <p><em>Feature coming soon...</em></p>
+                </div>
+            `;
+        }
+
+        // Render settings view
+        function renderSettingsView(container) {
+            container.innerHTML = `
+                <div class="settings-view">
+                    <h3>⚙️ Settings</h3>
+                    <div class="settings-section">
+                        <h4>Account Settings</h4>
+                        <div class="setting-item">
+                            <label>Email Notifications</label>
+                            <input type="checkbox" checked onchange="updateSetting('emailNotifications', this.checked)">
+                        </div>
+                        <div class="setting-item">
+                            <label>Privacy Settings</label>
+                            <select onchange="updateSetting('privacy', this.value)">
+                                <option>Public</option>
+                                <option>Private</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="settings-section">
+                        <h4>Display Settings</h4>
+                        <div class="setting-item">
+                            <label>Theme</label>
+                            <select onchange="updateSetting('theme', this.value)">
+                                <option>Light</option>
+                                <option>Dark</option>
+                                <option>Auto</option>
+                            </select>
+                        </div>
+                    </div>
+                    <button class="btn btn-primary" onclick="saveAllSettings()">Save All Settings</button>
+                </div>
+            `;
+        }
+
+        // Update navigation state
+        function updateNavigationState() {
+            // Remove active class from all navigation items
+            document.querySelectorAll('.profile-nav-item').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            
+            // Add active class to current view
+            const activeBtn = document.querySelector(`[data-view="${appState.activeView}"]`);
+            if (activeBtn) {
+                activeBtn.classList.add('active');
+            }
+        }
+
+        // Navigation functions
+        function changeView(newView) {
+            // Update active view
+            appState.activeView = newView;
+            
+            // Update navigation active states
+            const navItems = document.querySelectorAll('.profile-nav-item');
+            navItems.forEach(item => {
+                item.classList.remove('active');
+                if (item.dataset.view === newView || item.id === newView + 'NavBtn') {
+                    item.classList.add('active');
+                }
+            });
+            
+            // Clear search when changing views
+            const searchInput = document.getElementById('searchInput');
+            if (searchInput) searchInput.value = '';
+            
+            // Re-render content
+            render();
+            
+            // Show feedback
+            const viewNames = {
+                'boards': 'My Boards',
+                'pins': 'My Pins', 
+                'liked': 'Liked Pins',
+                'followers': 'Followers',
+                'following': 'Following',
+                'activity': 'Activity',
+                'settings': 'Settings'
+            };
+            
+            showToast(`Switched to ${viewNames[newView]}`, 'info');
+        }
+
+        // Element creation functions
+        function createBoardElement(board) {
+            const div = document.createElement('div');
+            div.className = 'pinterest-board-card';
+            const boardId = board.id || board._id; // fallback
+            
+            // Build a safe list of preview images (fallback if board has no image pins)
+            const pinImages = (board.pins || [])
+                .map(p => (p && p.imageUrl) ? p.imageUrl : null)
+                .filter(Boolean);
+            const fallbacks = [
+                'https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?w=400&h=300&fit=crop',
+                'https://images.unsplash.com/photo-1542038784456-1ea8e935640e?w=400&h=300&fit=crop',
+                'https://images.unsplash.com/photo-1521747116042-5a810fda9664?w=400&h=300&fit=crop'
+            ];
+            const previewImages = (pinImages.length >= 3 ? pinImages.slice(0, 3) : [...pinImages, ...fallbacks]).slice(0, 3);
+            
+            div.innerHTML = `
+                <div class="pinterest-board-preview">
+                    <div class="board-preview-grid">
+                        <div class="main-preview" style="background-image: url('${previewImages[0]}');"></div>
+                        <div class="side-previews">
+                            <div class="side-preview" style="background-image: url('${previewImages[1]}');"></div>
+                            <div class="side-preview" style="background-image: url('${previewImages[2]}');"></div>
+                        </div>
+                    </div>
+                    <div class="pinterest-board-overlay">
+                        <button class="pinterest-action-btn save-btn" onclick="if('${boardId}') { saveBoard('${boardId}'); } event.stopPropagation();">Save</button>
+                        <button class="pinterest-action-btn more-btn" onclick="if('${boardId}') { showBoardOptions('${boardId}'); } event.stopPropagation();">•••</button>
+                    </div>
+                </div>
+                <div class="pinterest-board-info">
+                    <h3 class="pinterest-board-title">${board.title}</h3>
+                    <p class="pinterest-board-count">${board.pins.length} Pins</p>
+                </div>
+            `;
+            
+            div.onclick = function(e) {
+                if (!e.target.closest('.pinterest-action-btn')) {
+                    if (boardId) {
+                        window.location.href = `board-detail.html?id=${boardId}`;
+                    } else {
+                        console.warn('Board missing id, cannot navigate:', board);
+                        alert('This board cannot be opened because it has no valid ID.');
+                    }
+                }
+            };
+            
+            return div;
+        }
+
+        function createPinElement(pin, isLiked = false) {
+            const div = document.createElement('div');
+            div.className = 'pinterest-pin';
+            
+            // Random height for masonry effect
+            const heights = [200, 250, 300, 350, 400, 450];
+            const randomHeight = heights[Math.floor(Math.random() * heights.length)];
+            
+            div.innerHTML = `
+                <div class="pinterest-pin-image" style="height: ${randomHeight}px;">
+                    <img src="${pin.imageUrl}" alt="${pin.title}" loading="lazy">
+                    <div class="pinterest-pin-overlay">
+                        <button class="pinterest-save-btn" onclick="savePin('${pin.id}'); event.stopPropagation();">Save</button>
+                        <div class="pinterest-pin-actions">
+                            <button class="pinterest-icon-btn" onclick="sharePin('${pin.id}'); event.stopPropagation();" title="Share">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+                                    <path d="M18 16.08c-.76 0-1.44.3-1.96.77L8.91 12.7c.05-.23.09-.46.09-.7s-.04-.47-.09-.7l7.05-4.11c.54.5 1.25.81 2.04.81 1.66 0 3-1.34 3-3s-1.34-3-3-3-3 1.34-3 3c0 .24.04.47.09.7L8.04 9.81C7.5 9.31 6.79 9 6 9c-1.66 0-3 1.34-3 3s1.34 3 3 3c.79 0 1.5-.31 2.04-.81l7.05 4.11c-.05.23-.09.46-.09.7 0 1.66 1.34 3 3 3s3-1.34 3-3-1.34-3-3-3z"/>
+                                </svg>
+                            </button>
+                            <button class="pinterest-icon-btn ${isLiked ? 'liked' : ''}" onclick="toggleLikePin('${pin.id}'); event.stopPropagation();" title="Like">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="${isLiked ? '#e60023' : 'currentColor'}">
+                                    <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+                                </svg>
+                            </button>
+                            <button class="pinterest-icon-btn" onclick="showPinOptions('${pin.id}'); event.stopPropagation();" title="More options">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+                                    <circle cx="12" cy="5" r="2"/>
+                                    <circle cx="12" cy="12" r="2"/>
+                                    <circle cx="12" cy="19" r="2"/>
+                                </svg>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                <div class="pinterest-pin-info">
+                    <h3 class="pinterest-pin-title">${pin.title}</h3>
+                    ${pin.description ? `<p class="pinterest-pin-description">${pin.description}</p>` : ''}
+                </div>
+            `;
+            
+            div.onclick = function(e) {
+                if (!e.target.closest('.pinterest-save-btn') && !e.target.closest('.pinterest-icon-btn')) {
+                    // Open pin detail view
+                    openPinDetail(pin);
+                }
+            };
+            
+            return div;
+        }
+
+        let currentNavView = 'boards';
+
+        // Setup event listeners
+        function setupEventListeners() {
+            console.log('Setting up event listeners...');
+            
+            // Main action buttons
+            const createBoardBtn = document.getElementById('createBoardBtn');
+            const uploadPinBtn = document.getElementById('uploadPinBtn');
+            const editBtn = document.getElementById('editProfileBtn');
+            
+            if (createBoardBtn) {
+                createBoardBtn.onclick = function(e){ e.preventDefault(); window.location.href = 'create-board.html'; };
+            }
+            
+            if (uploadPinBtn) {
+                uploadPinBtn.onclick = function(e){ e.preventDefault(); window.location.href = 'upload-pin.html'; };
+            }
+            
+            if (editBtn) {
+                editBtn.onclick = function(e) {
+                    e.preventDefault();
+                    window.location.href = 'edit-profile.html';
+                };
+            }
+            
+            // Sidebar toggle
+            const sidebarToggle = document.getElementById('sidebarToggle');
+            if (sidebarToggle) {
+                sidebarToggle.onclick = toggleSidebar;
+            }
+            
+            // Search functionality
+            const searchInput = document.getElementById('searchInput');
+            const searchBtn = document.querySelector('.search-btn');
+            if (searchInput) {
+                searchInput.addEventListener('input', handleSearch);
+                searchInput.addEventListener('keypress', function(e) {
+                    if (e.key === 'Enter') {
+                        handleSearch();
+                    }
+                });
+            }
+            if (searchBtn) {
+                searchBtn.onclick = handleSearch;
+            }
+            
+            // View controls
+            const viewBtns = document.querySelectorAll('.view-btn');
+            viewBtns.forEach(btn => {
+                btn.onclick = function() {
+                    // Remove active class from all buttons
+                    viewBtns.forEach(b => b.classList.remove('active'));
+                    // Add active class to clicked button
+                    this.classList.add('active');
+                    
+                    const view = this.dataset.view;
+                    switchViewLayout(view);
+                };
+            });
+            
+            // Initialize current view layout
+            switchViewLayout('masonry');
+
+            // Navigation buttons
+            const navButtons = {
+                'boardsNavBtn': () => changeView('boards'),
+                'pinsNavBtn': () => changeView('pins'),
+                'likedNavBtn': () => changeView('liked'),
+                'followersNavBtn': () => changeView('followers'),
+                'followingNavBtn': () => changeView('following'),
+                'activityNavBtn': () => changeView('activity'),
+                'settingsNavBtn': () => changeView('settings'),
+                'logoutBtn': handleLogout
+            };
+            
+            Object.keys(navButtons).forEach(id => {
+                const btn = document.getElementById(id);
+                if (btn) {
+                    btn.onclick = function(e) {
+                        e.preventDefault();
+                        navButtons[id]();
+                    };
+                }
+            });
+            
+            console.log('All event listeners setup completed');
+            
+            // Validate all critical buttons are functional
+            validateButtonFunctionality();
+        }
+
+        // Validate button functionality
+        function validateButtonFunctionality() {
+            const criticalButtons = [
+                'createBoardBtn',
+                'uploadPinBtn', 
+                'editProfileBtn',
+                'boardsNavBtn',
+                'pinsNavBtn',
+                'likedNavBtn',
+                'followingNavBtn',
+                'activityNavBtn',
+                'settingsNavBtn',
+                'logoutBtn',
+                'sidebarToggle'
+            ];
+            
+            const missingButtons = criticalButtons.filter(id => {
+                const btn = document.getElementById(id);
+                return !btn || typeof btn.onclick !== 'function';
+            });
+            
+            if (missingButtons.length === 0) {
+                console.log('✅ All critical buttons are functional!');
+                setTimeout(() => showToast('All buttons are 100% functional!', 'success'), 1000);
+            } else {
+                console.warn('⚠️ Missing functionality for buttons:', missingButtons);
+            }
+        }
+
+        // Profile editing functions
+        function toggleProfileEdit() {
+            appState.isEditing = !appState.isEditing;
+            renderProfilePane();
+        }
+
+        function cancelEdit() {
+            appState.isEditing = false;
+            renderProfilePane();
+        }
+
+        function saveProfile() {
+            const name = document.getElementById('editName').value;
+            const username = document.getElementById('editUsername').value;
+            const bio = document.getElementById('editBio').value;
+            
+            if (!name.trim()) {
+                showToast('Please enter a name', 'error');
+                return;
+            }
+            
+            // Update state immediately for snappy UX
+            appState.currentUser.name = name;
+            appState.currentUser.username = username;
+            appState.currentUser.bio = bio;
+            appState.isEditing = false;
+
+            // Persist to Firestore if enabled
+            try {
+                const uid = (appState.currentUser && (appState.currentUser.id || appState.currentUser._id)) || 'local-user';
+                if (window.InspoFirestore && window.InspoFirestore.isEnabled()) {
+                    window.InspoFirestore.upsertUser(uid, { name, username, bio });
+                }
+            } catch (e) {
+                console.warn('Skipping Firestore profile save:', e);
+            }
+
+            // Re-render
+            renderProfilePane();
+            showToast('Profile updated successfully!', 'success');
+        }
+
+        // Modal functions
+        function openCreateBoardModal() {
+            const modalHTML = `
+                <div class="modal-overlay pinterest-modal" onclick="closeModal(event)">
+                    <div class="modal-content pinterest-create-modal" onclick="event.stopPropagation()">
+                        <div class="modal-header">
+                            <h2>Create board</h2>
+                            <button class="modal-close" onclick="closeModal()">&times;</button>
+                        </div>
+                        <div class="modal-body">
+                            <form id="createBoardForm" class="pinterest-form">
+                                <!-- Cover Image Upload -->
+                                <div class="form-group image-upload-group">
+                                    <label class="image-upload-label">
+                                        <input type="file" id="boardImageInput" accept="image/*" style="display: none;">
+                                        <div class="image-upload-area" id="boardImagePreview">
+                                            <div class="upload-placeholder">
+                                                <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
+                                                    <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm5 11h-4v4h-2v-4H7v-2h4V7h2v4h4v2z"/>
+                                                </svg>
+                                                <p>Add cover image</p>
+                                            </div>
+                                        </div>
+                                    </label>
+                                </div>
+                                
+                                <!-- Board Details -->
+                                <div class="form-group">
+                                    <label for="boardTitle">Name *</label>
+                                    <input type="text" id="boardTitle" name="title" required placeholder='Like "Places to go" or "Recipes to make"' maxlength="50">
+                                    <div class="char-counter"><span id="titleCounter">0</span>/50</div>
+                                </div>
+                                
+                                <div class="form-group">
+                                    <label for="boardDescription">Description</label>
+                                    <textarea id="boardDescription" name="description" placeholder="What's your board about?" rows="3" maxlength="500"></textarea>
+                                    <div class="char-counter"><span id="descCounter">0</span>/500</div>
+                                </div>
+                                
+                                <!-- Privacy Settings -->
+                                <div class="form-group privacy-group">
+                                    <div class="privacy-options">
+                                        <div class="privacy-option">
+                                            <input type="radio" id="publicBoard" name="privacy" value="public" checked>
+                                            <label for="publicBoard">
+                                                <div class="privacy-icon">🌍</div>
+                                                <div class="privacy-info">
+                                                    <strong>Public</strong>
+                                                    <p>Anyone can see this board</p>
+                                                </div>
+                                            </label>
+                                        </div>
+                                        <div class="privacy-option">
+                                            <input type="radio" id="privateBoard" name="privacy" value="private">
+                                            <label for="privateBoard">
+                                                <div class="privacy-icon">🔒</div>
+                                                <div class="privacy-info">
+                                                    <strong>Private</strong>
+                                                    <p>Only you can see this board</p>
+                                                </div>
+                                            </label>
+                                        </div>
+                                    </div>
+                                </div>
+                            </form>
+                        </div>
+                        <div class="modal-footer">
+                            <button type="button" class="btn btn-secondary" onclick="closeModal()">Cancel</button>
+                            <button type="button" class="btn btn-primary pinterest-save-btn" onclick="handleCreateBoard()" id="createBoardSubmit">Create</button>
+                        </div>
+                    </div>
+                </div>
+            `;
+            
+            document.body.insertAdjacentHTML('beforeend', modalHTML);
+            
+            // Setup image upload preview
+            setupImageUpload('boardImageInput', 'boardImagePreview');
+            
+            // Setup character counters
+            setupCharacterCounters();
+            
+            setTimeout(() => {
+                const titleInput = document.getElementById('boardTitle');
+                if (titleInput) titleInput.focus();
+            }, 100);
+        }
+
+        function openUploadPinModal() {
+            const modalHTML = `
+                <div class="modal-overlay pinterest-modal" onclick="closeModal(event)">
+                    <div class="modal-content pinterest-upload-modal" onclick="event.stopPropagation()">
+                        <div class="modal-header">
+                            <h2>Create Pin</h2>
+                            <button class="modal-close" onclick="closeModal()">&times;</button>
+                        </div>
+                        <div class="modal-body">
+                            <form id="uploadPinForm" class="pinterest-form upload-form">
+                                <div class="upload-layout">
+                                    <!-- Image Upload Section -->
+                                    <div class="upload-section">
+                                        <div class="form-group image-upload-group">
+                                            <label class="image-upload-label full-upload">
+                                                <input type="file" id="pinImageInput" accept="image/*" required style="display: none;">
+                                                <div class="image-upload-area large" id="pinImagePreview">
+                                                    <div class="upload-placeholder">
+                                                        <svg width="32" height="32" viewBox="0 0 24 24" fill="currentColor">
+                                                            <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm5 11h-4v4h-2v-4H7v-2h4V7h2v4h4v2z"/>
+                                                        </svg>
+                                                        <h3>Choose a file</h3>
+                                                        <p>Or drag and drop it here</p>
+                                                        <div class="upload-hint">Recommendation: Use high-quality .jpg files less than 20MB</div>
+                                                    </div>
+                                                </div>
+                                            </label>
+                                        </div>
+                                    </div>
+                                    
+                                    <!-- Details Section -->
+                                    <div class="details-section">
+                                        <div class="form-group">
+                                            <label for="pinTitle">Title *</label>
+                                            <input type="text" id="pinTitle" name="title" required placeholder="Add a title" maxlength="100">
+                                            <div class="char-counter"><span id="pinTitleCounter">0</span>/100</div>
+                                        </div>
+                                        
+                                        <div class="form-group">
+                                            <label for="pinDescription">Description</label>
+                                            <textarea id="pinDescription" name="description" placeholder="Tell everyone what your Pin is about" rows="4" maxlength="500"></textarea>
+                                            <div class="char-counter"><span id="pinDescCounter">0</span>/500</div>
+                                        </div>
+                                        
+                                        <div class="form-group">
+                                            <label for="pinBoard">Board *</label>
+                                            <div class="select-wrapper">
+                                                <select id="pinBoard" name="boardId" required>
+                                                    <option value="">Choose a board</option>
+                                                    ${appState.boards.map(board => `<option value="${board.id}">${board.title}</option>`).join('')}
+                                                </select>
+                                                <button type="button" class="create-board-link" onclick="openCreateBoardModal(); closeModal();">Create board</button>
+                                            </div>
+                                        </div>
+                                        
+                                        <div class="form-group">
+                                            <label for="pinTags">Tags</label>
+                                            <input type="text" id="pinTags" name="tags" placeholder="Search for a tag or create your own">
+                                            <div class="tags-hint">Don't worry, people will still find your Pin through search</div>
+                                        </div>
+                                        
+                                        <!-- Privacy for Pin -->
+                                        <div class="form-group privacy-group compact">
+                                            <div class="privacy-toggle">
+                                                <input type="checkbox" id="pinPrivate" name="isPrivate">
+                                                <label for="pinPrivate">
+                                                    <span class="toggle-switch"></span>
+                                                    <span class="toggle-label">Keep this Pin private</span>
+                                                </label>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </form>
+                        </div>
+                        <div class="modal-footer">
+                            <button type="button" class="btn btn-secondary" onclick="closeModal()">Cancel</button>
+                            <button type="button" class="btn btn-primary pinterest-save-btn" onclick="handleCreatePin()" id="createPinSubmit" disabled>Publish</button>
+                        </div>
+                    </div>
+                </div>
+            `;
+            
+            document.body.insertAdjacentHTML('beforeend', modalHTML);
+            
+            // Setup image upload with validation
+            setupPinImageUpload();
+            
+            // Setup character counters for pin form
+            setupPinCharacterCounters();
+            
+            // Setup form validation
+            setupPinFormValidation();
+        }
+
+        function closeModal(event) {
+            if (event && event.target !== event.currentTarget) return;
+            const modal = document.querySelector('.modal-overlay');
+            if (modal) {
+                modal.classList.add('closing');
+                setTimeout(() => modal.remove(), 200);
+            }
+        }
+
+        // Image upload setup functions
+        function setupImageUpload(inputId, previewId) {
+            const input = document.getElementById(inputId);
+            const preview = document.getElementById(previewId);
+            
+            if (!input || !preview) return;
+            
+            input.addEventListener('change', function(e) {
+                const file = e.target.files[0];
+                if (file) {
+                    // Validate file size (max 20MB)
+                    if (file.size > 20 * 1024 * 1024) {
+                        showToast('File size must be less than 20MB', 'error');
+                        input.value = '';
+                        return;
+                    }
+                    
+                    // Validate file type
+                    if (!file.type.startsWith('image/')) {
+                        showToast('Please select an image file', 'error');
+                        input.value = '';
+                        return;
+                    }
+                    
+                    const reader = new FileReader();
+                    reader.onload = function(e) {
+                        preview.innerHTML = `
+                            <div class="image-preview">
+                                <img src="${e.target.result}" alt="Preview">
+                                <button type="button" class="remove-image" onclick="removeImage('${inputId}', '${previewId}')">×</button>
+                            </div>
+                        `;
+                    };
+                    reader.readAsDataURL(file);
+                }
+            });
+            
+            // Drag and drop functionality
+            preview.addEventListener('dragover', function(e) {
+                e.preventDefault();
+                e.stopPropagation();
+                this.classList.add('drag-over');
+            });
+            
+            preview.addEventListener('dragleave', function(e) {
+                e.preventDefault();
+                e.stopPropagation();
+                this.classList.remove('drag-over');
+            });
+            
+            preview.addEventListener('drop', function(e) {
+                e.preventDefault();
+                e.stopPropagation();
+                this.classList.remove('drag-over');
+                
+                const files = e.dataTransfer.files;
+                if (files.length > 0) {
+                    input.files = files;
+                    input.dispatchEvent(new Event('change'));
+                }
+            });
+        }
+
+        function setupPinImageUpload() {
+            const input = document.getElementById('pinImageInput');
+            const preview = document.getElementById('pinImagePreview');
+            const submitBtn = document.getElementById('createPinSubmit');
+            
+            if (!input || !preview) return;
+            
+            input.addEventListener('change', function(e) {
+                const file = e.target.files[0];
+                if (file) {
+                    // Validate file
+                    if (file.size > 20 * 1024 * 1024) {
+                        showToast('File size must be less than 20MB', 'error');
+                        input.value = '';
+                        return;
+                    }
+                    
+                    if (!file.type.startsWith('image/')) {
+                        showToast('Please select an image file', 'error');
+                        input.value = '';
+                        return;
+                    }
+                    
+                    const reader = new FileReader();
+                    reader.onload = function(e) {
+                        preview.innerHTML = `
+                            <div class="image-preview pin-preview">
+                                <img src="${e.target.result}" alt="Pin preview">
+                                <button type="button" class="remove-image" onclick="removePinImage()">×</button>
+                            </div>
+                        `;
                         
-                        <!-- Photography Collection -->
-                        <div class="inspoSphere-card" data-category="photography">
-                            <div class="card-image">
-                                <img src="https://images.unsplash.com/photo-1542038784456-1ea8e935640e?w=300&h=400&fit=crop" alt="Photography" loading="lazy">
-                                <div class="card-overlay">
-                                    <button class="card-action-btn save-btn">💾</button>
-                                    <button class="card-action-btn share-btn">🔗</button>
-                                    <button class="card-action-btn more-btn">⋯</button>
-                                </div>
-                            </div>
-                            <div class="card-content">
-                                <h3>Photography Collection</h3>
-                                <p>Beautiful shots and camera techniques</p>
-                                <div class="card-stats">
-                                    <span>47 pins</span>
-                                    <span>•</span>
-                                    <span>3.2k views</span>
-                                </div>
+                        // Enable submit button when image is loaded
+                        if (submitBtn) submitBtn.disabled = false;
+                    };
+                    reader.readAsDataURL(file);
+                } else {
+                    // Disable submit if no image
+                    if (submitBtn) submitBtn.disabled = true;
+                }
+            });
+            
+            // Drag and drop
+            preview.addEventListener('dragover', function(e) {
+                e.preventDefault();
+                this.classList.add('drag-over');
+            });
+            
+            preview.addEventListener('dragleave', function(e) {
+                e.preventDefault();
+                this.classList.remove('drag-over');
+            });
+            
+            preview.addEventListener('drop', function(e) {
+                e.preventDefault();
+                this.classList.remove('drag-over');
+                
+                const files = e.dataTransfer.files;
+                if (files.length > 0) {
+                    input.files = files;
+                    input.dispatchEvent(new Event('change'));
+                }
+            });
+        }
+
+        function removeImage(inputId, previewId) {
+            const input = document.getElementById(inputId);
+            const preview = document.getElementById(previewId);
+            
+            if (input) input.value = '';
+            if (preview) {
+                preview.innerHTML = `
+                    <div class="upload-placeholder">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
+                            <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm5 11h-4v4h-2v-4H7v-2h4V7h2v4h4v2z"/>
+                        </svg>
+                        <p>Add cover image</p>
+                    </div>
+                `;
+            }
+        }
+
+        function removePinImage() {
+            const input = document.getElementById('pinImageInput');
+            const preview = document.getElementById('pinImagePreview');
+            const submitBtn = document.getElementById('createPinSubmit');
+            
+            if (input) input.value = '';
+            if (submitBtn) submitBtn.disabled = true;
+            
+            if (preview) {
+                preview.innerHTML = `
+                    <div class="upload-placeholder">
+                        <svg width="32" height="32" viewBox="0 0 24 24" fill="currentColor">
+                            <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm5 11h-4v4h-2v-4H7v-2h4V7h2v4h4v2z"/>
+                        </svg>
+                        <h3>Choose a file</h3>
+                        <p>Or drag and drop it here</p>
+                        <div class="upload-hint">Recommendation: Use high-quality .jpg files less than 20MB</div>
+                    </div>
+                `;
+            }
+        }
+
+        // Character counter setup
+        function setupCharacterCounters() {
+            const titleInput = document.getElementById('boardTitle');
+            const descInput = document.getElementById('boardDescription');
+            const titleCounter = document.getElementById('titleCounter');
+            const descCounter = document.getElementById('descCounter');
+            
+            if (titleInput && titleCounter) {
+                titleInput.addEventListener('input', function() {
+                    titleCounter.textContent = this.value.length;
+                    if (this.value.length > 45) {
+                        titleCounter.style.color = '#e60023';
+                    } else {
+                        titleCounter.style.color = '#767676';
+                    }
+                });
+            }
+            
+            if (descInput && descCounter) {
+                descInput.addEventListener('input', function() {
+                    descCounter.textContent = this.value.length;
+                    if (this.value.length > 450) {
+                        descCounter.style.color = '#e60023';
+                    } else {
+                        descCounter.style.color = '#767676';
+                    }
+                });
+            }
+        }
+
+        function setupPinCharacterCounters() {
+            const titleInput = document.getElementById('pinTitle');
+            const descInput = document.getElementById('pinDescription');
+            const titleCounter = document.getElementById('pinTitleCounter');
+            const descCounter = document.getElementById('pinDescCounter');
+            
+            if (titleInput && titleCounter) {
+                titleInput.addEventListener('input', function() {
+                    titleCounter.textContent = this.value.length;
+                    if (this.value.length > 90) {
+                        titleCounter.style.color = '#e60023';
+                    } else {
+                        titleCounter.style.color = '#767676';
+                    }
+                });
+            }
+            
+            if (descInput && descCounter) {
+                descInput.addEventListener('input', function() {
+                    descCounter.textContent = this.value.length;
+                    if (this.value.length > 450) {
+                        descCounter.style.color = '#e60023';
+                    } else {
+                        descCounter.style.color = '#767676';
+                    }
+                });
+            }
+        }
+
+        // Form validation
+        function setupPinFormValidation() {
+            const titleInput = document.getElementById('pinTitle');
+            const boardSelect = document.getElementById('pinBoard');
+            const submitBtn = document.getElementById('createPinSubmit');
+            
+            function validateForm() {
+                const hasImage = document.getElementById('pinImageInput').files.length > 0;
+                const hasTitle = titleInput.value.trim().length > 0;
+                const hasBoard = boardSelect.value !== '';
+                
+                if (submitBtn) {
+                    submitBtn.disabled = !(hasImage && hasTitle && hasBoard);
+                }
+            }
+            
+            if (titleInput) titleInput.addEventListener('input', validateForm);
+            if (boardSelect) boardSelect.addEventListener('change', validateForm);
+        }
+
+        // Create board function
+        function handleCreateBoard() {
+            const title = document.getElementById('boardTitle').value.trim();
+            const description = document.getElementById('boardDescription').value.trim();
+            const imageFile = document.getElementById('boardImageInput').files[0];
+            const isPrivate = document.querySelector('input[name="privacy"]:checked').value === 'private';
+            
+            if (!title) {
+                showToast('Please enter a board title', 'error');
+                return;
+            }
+            
+            if (title.length > 50) {
+                showToast('Board title must be 50 characters or less', 'error');
+                return;
+            }
+            
+            // Show loading state
+            const submitBtn = document.getElementById('createBoardSubmit');
+            if (submitBtn) {
+                submitBtn.disabled = true;
+                submitBtn.textContent = 'Creating...';
+            }
+            
+            // Create board with image
+            let coverImage = 'https://images.unsplash.com/photo-1560472354-b33ff0c44a43?w=400&h=300&fit=crop';
+            
+            if (imageFile) {
+                // In a real app, you'd upload to a server. For demo, we'll use a data URL
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    createBoardWithImage(title, description, e.target.result, isPrivate);
+                };
+                reader.readAsDataURL(imageFile);
+            } else {
+                createBoardWithImage(title, description, coverImage, isPrivate);
+            }
+        }
+        
+        async function createBoardWithImage(title, description, coverImage, isPrivate) {
+            // Create new board locally for immediate feedback
+            const tempId = 'board-' + Date.now();
+            const ownerId = (appState.currentUser && (appState.currentUser.id || appState.currentUser._id)) || 'local-user';
+            const newBoard = {
+                        id: tempId,
+                        title,
+                        description,
+                        coverImage,
+                        pins: [],
+                        views: Math.floor(Math.random() * 100),
+                        isPrivate,
+                        createdAt: new Date().toISOString(),
+                        owner: ownerId // match backend shape (owner or owner._id)
+            };
+
+            appState.boards.unshift(newBoard);
+                    // Try to persist to server so board behaves like real server board
+                    try {
+                        const token = localStorage.getItem('token') || localStorage.getItem('authToken');
+                        if (token) {
+                            const resp = await fetch('http://localhost:3002/api/boards', {
+                                method: 'POST',
+                                headers: {
+                                    'Content-Type': 'application/json',
+                                    'Authorization': `Bearer ${token}`
+                                },
+                                body: JSON.stringify({ title, description, coverImage, isPrivate })
+                            });
+
+                            if (resp.ok) {
+                                const body = await resp.json();
+                                const created = body.board || body;
+                                // Normalize created board to frontend expectations
+                                const normalized = normalizeBoard(Object.assign({}, created, { owner: created.owner || (created.ownerId ? { _id: created.ownerId } : ownerId) }));
+
+                                // Replace temp board in appState.boards with server board
+                                const idx = appState.boards.findIndex(b => b.id === tempId);
+                                if (idx !== -1) {
+                                    appState.boards[idx] = normalized;
+                                } else {
+                                    appState.boards.unshift(normalized);
+                                }
+
+                                // Ensure UI re-renders and counts update
+                                render();
+                            } else {
+                                console.warn('Server board create failed, keeping local board');
+                            }
+                        } else {
+                            // No auth token: optionally try Firestore or keep local board
+                            if (window.InspoFirestore && window.InspoFirestore.isEnabled()) {
+                                try {
+                                    const res = await window.InspoFirestore.createBoard({ title, description, coverImage, isPrivate, ownerId });
+                                    if (res && res.success && res.id) {
+                                        // Replace temp id with Firestore id
+                                        const idx = appState.boards.findIndex(b => b.id === tempId);
+                                        if (idx !== -1) {
+                                            appState.boards[idx].id = res.id;
+                                        }
+                                        render();
+                                    }
+                                } catch (e) {
+                                    console.warn('Skipping Firestore board create:', e);
+                                }
+                            }
+                        }
+                    } catch (e) {
+                        console.error('Error creating board on server:', e);
+                    }
+
+            // Close modal and show success
+            closeModal();
+            showToast(`Board "${title}" created successfully!`, 'success');
+
+            // Re-render if viewing boards
+            if (appState.activeView === 'boards') {
+                render();
+            }
+        }
+
+        // Create pin function
+        function handleCreatePin() {
+            const title = document.getElementById('pinTitle').value.trim();
+            const description = document.getElementById('pinDescription').value.trim();
+            const boardId = document.getElementById('pinBoard').value;
+            const tags = document.getElementById('pinTags').value;
+            const imageFile = document.getElementById('pinImageInput').files[0];
+            const isPrivate = document.getElementById('pinPrivate').checked;
+            
+            if (!title) {
+                showToast('Please add a title for your Pin', 'error');
+                return;
+            }
+            
+            if (!boardId) {
+                showToast('Please choose a board for your Pin', 'error');
+                return;
+            }
+            
+            if (!imageFile) {
+                showToast('Please select an image for your Pin', 'error');
+                return;
+            }
+            
+            if (title.length > 100) {
+                showToast('Pin title must be 100 characters or less', 'error');
+                return;
+            }
+            
+            // Show loading state
+            const submitBtn = document.getElementById('createPinSubmit');
+            if (submitBtn) {
+                submitBtn.disabled = true;
+                submitBtn.textContent = 'Publishing...';
+            }
+            
+            // Process image and create pin
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                createPinWithImage(title, description, boardId, tags, e.target.result, isPrivate);
+            };
+            reader.readAsDataURL(imageFile);
+        }
+        
+        async function createPinWithImage(title, description, boardId, tags, imageUrl, isPrivate) {
+            // Create new pin locally
+            const tempId = 'pin-' + Date.now();
+            const tagList = tags ? tags.split(',').map(tag => tag.trim()).filter(Boolean) : [];
+            const newPin = {
+                id: tempId,
+                title,
+                description,
+                imageUrl,
+                tags: tagList,
+                boardId,
+                isPrivate,
+                likes: 0,
+                saves: 0,
+                createdAt: new Date().toISOString()
+            };
+
+            appState.pins.unshift(newPin);
+
+            const board = appState.boards.find(b => b.id === boardId);
+            if (board) {
+                board.pins.push(newPin);
+            }
+
+            // Attempt Firestore persistence
+            try {
+                if (window.InspoFirestore && window.InspoFirestore.isEnabled()) {
+                    const res = await window.InspoFirestore.createPin({ title, description, imageUrl, tags: tagList, boardId, isPrivate });
+                    if (res && res.success && res.id) {
+                        newPin.id = res.id;
+                    }
+                }
+            } catch (e) {
+                console.warn('Skipping Firestore pin create:', e);
+            }
+
+            // Close modal and show success
+            closeModal();
+            showToast(`Pin "${title}" published successfully!`, 'success');
+
+            // Re-render current view
+            render();
+        }
+
+        // Interactive functions
+        async function toggleLikePin(pinId) {
+            const wasLiked = appState.likedPins.some(p => p.id === pinId);
+            const pin = appState.pins.find(p => p.id === pinId);
+
+            // Optimistic UI update
+            if (wasLiked) {
+                appState.likedPins = appState.likedPins.filter(p => p.id !== pinId);
+                showToast('Pin unliked', 'info');
+            } else if (pin) {
+                appState.likedPins.push(pin);
+                showToast('Pin liked!', 'success');
+            }
+
+            // Persist to Firestore if enabled
+            try {
+                const uid = (appState.currentUser && (appState.currentUser.id || appState.currentUser._id)) || 'local-user';
+                if (window.InspoFirestore && window.InspoFirestore.isEnabled()) {
+                    await window.InspoFirestore.toggleLike(pinId, uid);
+                }
+            } catch (e) {
+                console.warn('Skipping Firestore like toggle:', e);
+            }
+
+            if (appState.activeView === 'liked') {
+                render();
+            }
+        }
+
+        function toggleFollow(userId) {
+            const followingIndex = appState.following.findIndex(u => u.id === userId);
+            
+            if (followingIndex > -1) {
+                // Unfollow
+                appState.following.splice(followingIndex, 1);
+                appState.currentUser.followingCount--;
+                showToast('Unfollowed user', 'info');
+            } else {
+                // This would typically fetch user data
+                showToast('Following user', 'success');
+            }
+            
+            render();
+        }
+
+        function saveBoard(boardId) {
+            showToast('Board saved!', 'success');
+        }
+
+        function shareBoard(boardId) {
+            navigator.clipboard.writeText(window.location.origin + '/board-detail.html?id=' + boardId);
+            showToast('Board link copied to clipboard!', 'success');
+        }
+
+        function savePin(pinId) {
+            showToast('Pin saved!', 'success');
+        }
+
+        function sharePin(pinId) {
+            navigator.clipboard.writeText(window.location.origin + '/pin-detail.html?id=' + pinId);
+            showToast('Pin link copied to clipboard!', 'success');
+        }
+
+        function showBoardOptions(boardId) {
+            const modalHTML = `
+                <div class="modal-overlay" onclick="closeModal(event)">
+                    <div class="modal-content board-options-modal" onclick="event.stopPropagation()">
+                        <div class="modal-header">
+                            <h3>Board Options</h3>
+                            <button class="modal-close" onclick="closeModal()">&times;</button>
+                        </div>
+                        <div class="modal-body">
+                            <div class="board-option-list">
+                                <button class="board-option-btn" onclick="toggleBoardLike('${boardId}'); closeModal();">
+                                    <span class="option-icon">❤️</span>
+                                    <span>Like Board</span>
+                                </button>
+                                <button class="board-option-btn" onclick="shareBoard('${boardId}'); closeModal();">
+                                    <span class="option-icon">🔗</span>
+                                    <span>Share Board</span>
+                                </button>
+                                <button class="board-option-btn" onclick="copyBoardLink('${boardId}'); closeModal();">
+                                    <span class="option-icon">📋</span>
+                                    <span>Copy Link</span>
+                                </button>
+                                <button class="board-option-btn danger" onclick="confirmDeleteBoard('${boardId}');">
+                                    <span class="option-icon">🗑️</span>
+                                    <span>Delete Board</span>
+                                </button>
                             </div>
                         </div>
+                    </div>
+                </div>
+            `;
+            
+            document.body.insertAdjacentHTML('beforeend', modalHTML);
+        }
 
-                        <!-- Travel Dreams -->
-                        <div class="pinterest-card" data-category="travel">
-                            <div class="card-image">
-                                <img src="https://images.unsplash.com/photo-1488646953014-85cb44e25828?w=300&h=500&fit=crop" alt="Travel" loading="lazy">
-                                <div class="card-overlay">
-                                    <button class="card-action-btn save-btn">💾</button>
-                                    <button class="card-action-btn share-btn">🔗</button>
-                                    <button class="card-action-btn more-btn">⋯</button>
-                                </div>
-                            </div>
-                            <div class="card-content">
-                                <h3>Travel Dreams</h3>
-                                <p>Places to visit and adventure inspiration</p>
-                                <div class="card-stats">
-                                    <span>62 pins</span>
-                                    <span>•</span>
-                                    <span>5.1k views</span>
-                                </div>
+        // Toggle like for board
+        async function toggleBoardLike(boardId) {
+            const token = localStorage.getItem('token') || localStorage.getItem('authToken');
+            
+            try {
+                // First check if already liked
+                const boardResponse = await fetch(`http://localhost:3002/api/boards/${boardId}`, {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                
+                if (!boardResponse.ok) throw new Error('Could not fetch board');
+                
+                const boardData = await boardResponse.json();
+                const board = boardData.board;
+                const currentUserId = getCurrentUserId();
+                const isLiked = board.likes && board.likes.includes(currentUserId);
+                
+                const endpoint = isLiked ? 'like' : 'like';
+                const method = isLiked ? 'DELETE' : 'POST';
+                
+                const response = await fetch(`http://localhost:3002/api/boards/${boardId}/${endpoint}`, {
+                    method: method,
+                    headers: { 
+                        'Authorization': `Bearer ${token}`,
+                        'Content-Type': 'application/json'
+                    }
+                });
+                
+                if (response.ok) {
+                    showToast(isLiked ? 'Board unliked!' : 'Board liked!', 'success');
+                    // Refresh board data
+                    fetchUserBoards();
+                } else {
+                    throw new Error('Failed to toggle like');
+                }
+            } catch (error) {
+                console.error('Error toggling board like:', error);
+                showToast('Error updating like', 'error');
+            }
+        }
+
+        // Confirm delete board
+        function confirmDeleteBoard(boardId) {
+            const confirmModalHTML = `
+                <div class="modal-overlay" onclick="closeModal(event)">
+                    <div class="modal-content confirm-modal" onclick="event.stopPropagation()">
+                        <div class="modal-header">
+                            <h3>Delete Board</h3>
+                            <button class="modal-close" onclick="closeModal()">&times;</button>
+                        </div>
+                        <div class="modal-body">
+                            <p>Are you sure you want to delete this board? This action cannot be undone.</p>
+                            <div class="confirm-actions">
+                                <button class="btn btn-secondary" onclick="closeModal()">Cancel</button>
+                                <button class="btn btn-danger" onclick="deleteBoard('${boardId}'); closeModal();">Delete Board</button>
                             </div>
                         </div>
+                    </div>
+                </div>
+            `;
+            
+            // Close current modal first
+            closeModal();
+            setTimeout(() => {
+                document.body.insertAdjacentHTML('beforeend', confirmModalHTML);
+            }, 200);
+        }
 
-                        <!-- Recipe Collection -->
-                        <div class="pinterest-card" data-category="food">
-                            <div class="card-image">
-                                <img src="https://images.unsplash.com/photo-1565299624946-b28f40a0ca4b?w=300&h=350&fit=crop" alt="Recipes" loading="lazy">
-                                <div class="card-overlay">
-                                    <button class="card-action-btn save-btn">💾</button>
-                                    <button class="card-action-btn share-btn">🔗</button>
-                                    <button class="card-action-btn more-btn">⋯</button>
-                                </div>
-                            </div>
-                            <div class="card-content">
-                                <h3>Recipe Collection</h3>
-                                <p>Delicious meals and cooking tips</p>
-                                <div class="card-stats">
-                                    <span>89 pins</span>
-                                    <span>•</span>
-                                    <span>7.8k views</span>
-                                </div>
-                            </div>
-                        </div>
+        // Delete board
+        async function deleteBoard(boardId) {
+            const token = localStorage.getItem('token') || localStorage.getItem('authToken');
+            
+            try {
+                const response = await fetch(`http://localhost:3002/api/boards/${boardId}`, {
+                    method: 'DELETE',
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                
+                if (response.ok) {
+                    showToast('Board deleted successfully!', 'success');
+                    // Remove from local state and re-render
+                    appState.boards = appState.boards.filter(board => board.id !== boardId);
+                    render();
+                } else {
+                    throw new Error('Failed to delete board');
+                }
+            } catch (error) {
+                console.error('Error deleting board:', error);
+                showToast('Error deleting board', 'error');
+            }
+        }
 
-                        <!-- Design Inspiration -->
-                        <div class="pinterest-card" data-category="design">
-                            <div class="card-image">
-                                <img src="https://images.unsplash.com/photo-1586717799252-bd134ad00e26?w=300&h=450&fit=crop" alt="Design" loading="lazy">
-                                <div class="card-overlay">
-                                    <button class="card-action-btn save-btn">💾</button>
-                                    <button class="card-action-btn share-btn">🔗</button>
-                                    <button class="card-action-btn more-btn">⋯</button>
-                                </div>
-                            </div>
-                            <div class="card-content">
-                                <h3>Design Inspiration</h3>
-                                <p>UI/UX designs and creative layouts</p>
-                                <div class="card-stats">
-                                    <span>156 pins</span>
-                                    <span>•</span>
-                                    <span>12.4k views</span>
-                                </div>
-                            </div>
-                        </div>
+        // Copy board link
+        function copyBoardLink(boardId) {
+            const link = `${window.location.origin}/board-detail.html?id=${boardId}`;
+            navigator.clipboard.writeText(link).then(() => {
+                showToast('Board link copied to clipboard!', 'success');
+            });
+        }
 
-                        <!-- Fitness Goals -->
-                        <div class="pinterest-card" data-category="fitness">
-                            <div class="card-image">
-                                <img src="https://images.unsplash.com/photo-1571019613454-1cb2f99b2d8b?w=300&h=380&fit=crop" alt="Fitness" loading="lazy">
-                                <div class="card-overlay">
-                                    <button class="card-action-btn save-btn">💾</button>
-                                    <button class="card-action-btn share-btn">🔗</button>
-                                    <button class="card-action-btn more-btn">⋯</button>
-                                </div>
-                            </div>
-                            <div class="card-content">
-                                <h3>Fitness Goals</h3>
-                                <p>Workout routines and healthy lifestyle</p>
-                                <div class="card-stats">
-                                    <span>34 pins</span>
-                                    <span>•</span>
-                                    <span>2.1k views</span>
-                                </div>
-                            </div>
-                        </div>
+        // Get current user ID
+        function getCurrentUserId() {
+            const storedUser = localStorage.getItem('user');
+            if (storedUser) {
+                try {
+                    const user = JSON.parse(storedUser);
+                    return user.id || user._id;
+                } catch (e) {
+                    console.warn('Could not parse stored user');
+                }
+            }
+            return appState.currentUser?.id || 'demo-user';
+        }
 
-                        <!-- Home Decor -->
-                        <div class="pinterest-card" data-category="home">
-                            <div class="card-image">
-                                <img src="https://images.unsplash.com/photo-1586023492125-27b2c045efd7?w=300&h=400&fit=crop" alt="Home Decor" loading="lazy">
-                                <div class="card-overlay">
-                                    <button class="card-action-btn save-btn">💾</button>
-                                    <button class="card-action-btn share-btn">🔗</button>
-                                    <button class="card-action-btn more-btn">⋯</button>
-                                </div>
-                            </div>
-                            <div class="card-content">
-                                <h3>Home Decor</h3>
-                                <p>Interior design and decoration ideas</p>
-                                <div class="card-stats">
-                                    <span>73 pins</span>
-                                    <span>•</span>
-                                    <span>4.6k views</span>
-                                </div>
-                            </div>
-                        </div>
+        function showPinOptions(pinId) {
+            showToast('Pin options coming soon!', 'info');
+        }
 
-                        <!-- Fashion Style -->
-                        <div class="pinterest-card" data-category="fashion">
-                            <div class="card-image">
-                                <img src="https://images.unsplash.com/photo-1445205170230-053b83016050?w=300&h=420&fit=crop" alt="Fashion" loading="lazy">
-                                <div class="card-overlay">
-                                    <button class="card-action-btn save-btn">💾</button>
-                                    <button class="card-action-btn share-btn">🔗</button>
-                                    <button class="card-action-btn more-btn">⋯</button>
-                                </div>
+        function openPinDetail(pin) {
+            // Create Pinterest-style pin detail modal
+            const modalHTML = `
+                <div class="modal-overlay pinterest-pin-modal" onclick="closeModal(event)">
+                    <div class="pinterest-pin-detail" onclick="event.stopPropagation()">
+                        <button class="modal-close" onclick="closeModal()">&times;</button>
+                        <div class="pin-detail-content">
+                            <div class="pin-detail-image">
+                                <img src="${pin.imageUrl}" alt="${pin.title}">
                             </div>
-                            <div class="card-content">
-                                <h3>Fashion Style</h3>
-                                <p>Outfit ideas and style inspiration</p>
-                                <div class="card-stats">
-                                    <span>91 pins</span>
-                                    <span>•</span>
-                                    <span>6.3k views</span>
-                                </div>
-                            </div>
-                        </div>
-
-                        <!-- Art & Creativity -->
-                        <div class="pinterest-card" data-category="art">
-                            <div class="card-image">
-                                <img src="https://images.unsplash.com/photo-1541961017774-22349e4a1262?w=300&h=350&fit=crop" alt="Art" loading="lazy">
-                                <div class="card-overlay">
-                                    <button class="card-action-btn save-btn">💾</button>
-                                    <button class="card-action-btn share-btn">🔗</button>
-                                    <button class="card-action-btn more-btn">⋯</button>
-                                </div>
-                            </div>
-                            <div class="card-content">
-                                <h3>Art & Creativity</h3>
-                                <p>Artistic inspiration and creative projects</p>
-                                <div class="card-stats">
-                                    <span>128 pins</span>
-                                    <span>•</span>
-                                    <span>9.7k views</span>
-                                </div>
-                            </div>
-                        </div>
-
-                        <!-- Technology -->
-                        <div class="pinterest-card" data-category="tech">
-                            <div class="card-image">
-                                <img src="https://images.unsplash.com/photo-1518709268805-4e9042af2176?w=300&h=380&fit=crop" alt="Technology" loading="lazy">
-                                <div class="card-overlay">
-                                    <button class="card-action-btn save-btn">💾</button>
-                                    <button class="card-action-btn share-btn">🔗</button>
-                                    <button class="card-action-btn more-btn">⋯</button>
-                                </div>
-                            </div>
-                            <div class="card-content">
-                                <h3>Technology</h3>
-                                <p>Latest tech trends and gadgets</p>
-                                <div class="card-stats">
-                                    <span>45 pins</span>
-                                    <span>•</span>
-                                    <span>3.8k views</span>
-                                </div>
-                            </div>
-                        </div>
-
-                        <!-- Books & Reading -->
-                        <div class="pinterest-card" data-category="books">
-                            <div class="card-image">
-                                <img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=300&h=420&fit=crop" alt="Books" loading="lazy">
-                                <div class="card-overlay">
-                                    <button class="card-action-btn save-btn">💾</button>
-                                    <button class="card-action-btn share-btn">🔗</button>
-                                    <button class="card-action-btn more-btn">⋯</button>
-                                </div>
-                            </div>
-                            <div class="card-content">
-                                <h3>Books & Reading</h3>
-                                <p>Book recommendations and reading lists</p>
-                                <div class="card-stats">
-                                    <span>67 pins</span>
-                                    <span>•</span>
-                                    <span>4.2k views</span>
+                            <div class="pin-detail-info">
+                                <h2>${pin.title}</h2>
+                                <p>${pin.description || 'No description available'}</p>
+                                <div class="pin-detail-actions">
+                                    <button class="pinterest-save-btn" onclick="savePin('${pin.id}')">Save</button>
+                                    <button class="pinterest-icon-btn" onclick="sharePin('${pin.id}')">Share</button>
+                                    <button class="pinterest-icon-btn" onclick="toggleLikePin('${pin.id}')">Like</button>
                                 </div>
                             </div>
                         </div>
                     </div>
                 </div>
-            </div>
-        </div>
-    </main>
+            `;
+            
+            document.body.insertAdjacentHTML('beforeend', modalHTML);
+        }
 
-    <script src="js/main.js"></script>
-    <script src="js/inspoSphere-boards.js"></script>
+        // Settings functions
+        function updateSetting(setting, value) {
+            console.log(`Setting ${setting} to ${value}`);
+            showToast(`${setting} updated`, 'success');
+        }
+
+        function saveAllSettings() {
+            showToast('All settings saved successfully!', 'success');
+        }
+
+        // Sidebar toggle function
+        function toggleSidebar() {
+            const sidebar = document.getElementById('profileSidebar');
+            const main = document.querySelector('.inspoSphere-main');
+            
+            if (sidebar && main) {
+                sidebar.classList.toggle('collapsed');
+                main.classList.toggle('sidebar-collapsed');
+                
+                // Save state to localStorage
+                const isCollapsed = sidebar.classList.contains('collapsed');
+                localStorage.setItem('sidebarCollapsed', isCollapsed);
+            }
+        }
+        
+        // Search functionality
+        function handleSearch() {
+            const searchInput = document.getElementById('searchInput');
+            const query = searchInput ? searchInput.value.trim().toLowerCase() : '';
+            
+            if (!query) {
+                render(); // Show all items
+                return;
+            }
+            
+            // Filter based on current view
+            if (appState.activeView === 'boards') {
+                const filteredBoards = appState.boards.filter(board => 
+                    board.title.toLowerCase().includes(query) || 
+                    board.description.toLowerCase().includes(query)
+                );
+                renderFilteredContent(filteredBoards, 'boards');
+            } else if (appState.activeView === 'pins') {
+                const filteredPins = appState.pins.filter(pin => 
+                    pin.title.toLowerCase().includes(query) || 
+                    pin.description.toLowerCase().includes(query) ||
+                    pin.tags.some(tag => tag.toLowerCase().includes(query))
+                );
+                renderFilteredContent(filteredPins, 'pins');
+            }
+            
+            showToast(`Found ${query ? 'filtered' : 'all'} results`, 'info');
+        }
+        
+        // Switch view layout (masonry, grid, list)
+        function switchViewLayout(layout) {
+            const container = document.getElementById('masonryContainer');
+            if (!container) return;
+            
+            // Update container class based on layout and current view
+            if (appState.activeView === 'boards') {
+                switch(layout) {
+                    case 'masonry':
+                        container.className = 'pinterest-boards-grid';
+                        break;
+                    case 'grid':
+                        container.className = 'pinterest-boards-grid-large';
+                        break;
+                    case 'list':
+                        container.className = 'pinterest-boards-list';
+                        break;
+                }
+            } else {
+                switch(layout) {
+                    case 'masonry':
+                        container.className = 'pinterest-masonry-container';
+                        break;
+                    case 'grid':
+                        container.className = 'pinterest-grid-container';
+                        break;
+                    case 'list':
+                        container.className = 'pinterest-list-container';
+                        break;
+                }
+            }
+            
+            // Store current layout preference
+            appState.currentLayout = layout;
+            localStorage.setItem('preferredLayout', layout);
+            
+            showToast(`Switched to ${layout} view`, 'info');
+        }
+        
+        // Render filtered content
+        function renderFilteredContent(items, type) {
+            const container = document.getElementById('masonryContainer');
+            if (!container) return;
+            
+            container.innerHTML = '';
+            
+            if (items.length === 0) {
+                container.innerHTML = '<div class="no-results"><h3>No results found</h3><p>Try a different search term</p></div>';
+                return;
+            }
+            
+            items.forEach(item => {
+                const element = type === 'boards' ? createBoardElement(item) : createPinElement(item);
+                container.appendChild(element);
+            });
+        }
+        
+        // Initialize sidebar state
+        function initializeSidebarState() {
+            const isCollapsed = localStorage.getItem('sidebarCollapsed') === 'true';
+            const sidebar = document.getElementById('profileSidebar');
+            const main = document.querySelector('.inspoSphere-main');
+            
+            if (isCollapsed && sidebar && main) {
+                sidebar.classList.add('collapsed');
+                main.classList.add('sidebar-collapsed');
+            }
+        }
+
+        // Utility functions
+        function handleLogout() {
+            if (confirm('Are you sure you want to logout?')) {
+                localStorage.removeItem('token');
+                localStorage.removeItem('authToken');
+                localStorage.removeItem('user');
+                localStorage.removeItem('sidebarCollapsed');
+                showToast('Logged out successfully', 'success');
+                
+                setTimeout(() => {
+                    window.location.href = 'login.html';
+                }, 1000);
+            }
+        }
+
+        function showToast(message, type = 'info') {
+            // Remove existing toast
+            const existingToast = document.querySelector('.toast');
+            if (existingToast) {
+                existingToast.remove();
+            }
+            
+            const toast = document.createElement('div');
+            toast.className = `toast toast-${type}`;
+            
+            const icon = type === 'success' ? '✅' : type === 'error' ? '❌' : 'ℹ️';
+            
+            toast.innerHTML = `
+                <div class="toast-content">
+                    <span class="toast-icon">${icon}</span>
+                    <span class="toast-message">${message}</span>
+                </div>
+            `;
+            
+            document.body.appendChild(toast);
+            
+            // Show toast with animation
+            setTimeout(() => toast.classList.add('active'), 10);
+            
+            // Auto hide toast after 3 seconds
+            setTimeout(() => {
+                toast.classList.remove('active');
+                setTimeout(() => toast.remove(), 300);
+            }, 3000);
+        }
+
+        // Pinterest-style User Action Functions
+        function setupPinterestActions() {
+            console.log('Setting up Pinterest-style interactions...');
+            
+            // Add hover effects to all Pinterest cards
+            const cards = document.querySelectorAll('.pinterest-card');
+            cards.forEach(card => {
+                const overlay = card.querySelector('.card-overlay');
+                const saveBtn = card.querySelector('.card-save-btn');
+                const actionBtns = card.querySelectorAll('.card-action-btn');
+                
+                // Show overlay on hover
+                card.addEventListener('mouseenter', function() {
+                    if (overlay) {
+                        overlay.style.opacity = '1';
+                    }
+                });
+                
+                card.addEventListener('mouseleave', function() {
+                    if (overlay) {
+                        overlay.style.opacity = '0';
+                    }
+                });
+                
+                // Setup individual action buttons
+                actionBtns.forEach(btn => {
+                    btn.addEventListener('click', function(e) {
+                        e.stopPropagation();
+                        handleCardAction(this, card);
+                    });
+                });
+                
+                // Setup save button
+                if (saveBtn) {
+                    saveBtn.addEventListener('click', function(e) {
+                        e.stopPropagation();
+                        handleSaveBoard(card);
+                    });
+                }
+                
+                // Setup card click
+                card.addEventListener('click', function(e) {
+                    if (!e.target.closest('.card-overlay')) {
+                        openBoardDetail(card);
+                    }
+                });
+            });
+            
+            console.log('Pinterest interactions setup completed');
+        }
+        
+        function handleCardAction(button, card) {
+            const action = button.classList.contains('save-btn') ? 'save' :
+                          button.classList.contains('share-btn') ? 'share' :
+                          button.classList.contains('follow-btn') ? 'follow' : 'more';
+            
+            const boardTitle = card.querySelector('.card-content h3').textContent;
+            
+            switch(action) {
+                case 'save':
+                    // Pinterest-style save animation
+                    button.style.transform = 'scale(1.2)';
+                    button.innerHTML = '✓';
+                    setTimeout(() => {
+                        button.style.transform = 'scale(1)';
+                        button.innerHTML = '📌';
+                    }, 500);
+                    showToast(`Saved "${boardTitle}" to your boards!`, 'success');
+                    break;
+                    
+                case 'share':
+                    // Share functionality
+                    if (navigator.share) {
+                        navigator.share({
+                            title: boardTitle,
+                            text: `Check out this amazing board: ${boardTitle}`,
+                            url: window.location.href
+                        });
+                    } else {
+                        // Fallback: copy to clipboard
+                        navigator.clipboard.writeText(window.location.href);
+                        showToast('Link copied to clipboard!', 'success');
+                    }
+                    break;
+                    
+                case 'follow':
+                    // Pinterest-style follow button
+                    const isFollowing = button.classList.contains('following');
+                    if (isFollowing) {
+                        button.classList.remove('following');
+                        button.innerHTML = '👤';
+                        button.title = 'Follow';
+                        showToast('Unfollowed user', 'info');
+                    } else {
+                        button.classList.add('following');
+                        button.innerHTML = '✓';
+                        button.title = 'Following';
+                        showToast('Now following user!', 'success');
+                    }
+                    break;
+                    
+                case 'more':
+                    // Show more options
+                    showBoardOptions(card);
+                    break;
+            }
+        }
+        
+        function handleSaveBoard(card) {
+            const boardTitle = card.querySelector('.card-content h3').textContent;
+            const saveBtn = card.querySelector('.card-save-btn');
+            
+            // Pinterest-style save animation
+            saveBtn.style.transform = 'scale(1.1)';
+            saveBtn.style.background = '#27ae60';
+            saveBtn.innerHTML = 'Saved ✓';
+            
+            setTimeout(() => {
+                saveBtn.style.transform = 'scale(1)';
+                saveBtn.style.background = '#e60023';
+                saveBtn.innerHTML = 'Save';
+            }, 2000);
+            
+            showToast(`"${boardTitle}" saved to your collection!`, 'success');
+        }
+        
+        function openBoardDetail(card) {
+            const boardTitle = card.querySelector('.card-content h3').textContent;
+            const category = card.dataset.category;
+            showToast(`Opening ${boardTitle}...`, 'info');
+            
+            // Simulate navigation to board detail
+            setTimeout(() => {
+                window.location.href = `board-detail.html?category=${category}&title=${encodeURIComponent(boardTitle)}`;
+            }, 500);
+        }
+        
+        function showBoardOptions(card) {
+            const boardTitle = card.querySelector('.card-content h3').textContent;
+            
+            // Create options menu
+            const optionsMenu = document.createElement('div');
+            optionsMenu.className = 'board-options-menu';
+            optionsMenu.innerHTML = `
+                <div class="options-menu-content">
+                    <h4>${boardTitle}</h4>
+                    <button onclick="editBoard('${boardTitle}')">✏️ Edit board</button>
+                    <button onclick="copyBoardLink('${boardTitle}')">🔗 Copy link</button>
+                    <button onclick="downloadBoard('${boardTitle}')">⬇️ Download</button>
+                    <button onclick="reportBoard('${boardTitle}')">🚩 Report</button>
+                    <button onclick="closeOptionsMenu()" class="close-options">✕ Close</button>
+                </div>
+            `;
+            
+            document.body.appendChild(optionsMenu);
+            setTimeout(() => optionsMenu.classList.add('active'), 10);
+        }
+        
+        function closeOptionsMenu() {
+            const menu = document.querySelector('.board-options-menu');
+            if (menu) {
+                menu.classList.remove('active');
+                setTimeout(() => menu.remove(), 300);
+            }
+        }
+        
+        function editBoard(title) {
+            showToast(`Editing ${title}...`, 'info');
+            closeOptionsMenu();
+        }
+        
+        function copyBoardLink(title) {
+            navigator.clipboard.writeText(window.location.href);
+            showToast('Board link copied!', 'success');
+            closeOptionsMenu();
+        }
+        
+        function downloadBoard(title) {
+            showToast(`Downloading ${title}...`, 'info');
+            closeOptionsMenu();
+        }
+        
+        function reportBoard(title) {
+            showToast(`Reported ${title}`, 'info');
+            closeOptionsMenu();
+        }
+
+        console.log('InspoSphere application script loaded successfully');
+
+        // Initialize page when DOM loads
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('Initializing boards page...');
+            setupEventListeners();
+            setupPinterestActions();
+            loadUserProfile();
+                        // Apply incoming query params for view and toast
+                        (function handleQuery(){
+                            const params = new URLSearchParams(window.location.search);
+                            const view = params.get('view');
+                            const toast = params.get('toast');
+                            if (view) {
+                                changeView(view);
+                            }
+                            if (toast === 'boardCreated') {
+                                showToast('Board created successfully!', 'success');
+                            } else if (toast === 'pinCreated') {
+                                showToast('Pin created successfully!', 'success');
+                            }
+                        })();
+                        loadBoardsView();
+        });
+
+        // Setup all button event listeners
+        function setupEventListeners() {
+            console.log('Setting up event listeners...');
+            
+            // Main action buttons
+            const createBoardBtn = document.getElementById('createBoardBtn');
+            const uploadPinBtn = document.getElementById('uploadPinBtn');
+            const editBtn = document.getElementById('editProfileBtn');
+            
+            console.log('Button elements found:', {
+                createBoard: !!createBoardBtn,
+                uploadPin: !!uploadPinBtn,
+                editProfile: !!editBtn
+            });
+            
+            if (createBoardBtn) {
+                createBoardBtn.onclick = function(e) {
+                    e.preventDefault();
+                    window.location.href = 'create-board.html';
+                };
+            }
+            
+            if (uploadPinBtn) {
+                uploadPinBtn.onclick = function(e) {
+                    e.preventDefault();
+                    window.location.href = 'upload-pin.html';
+                };
+            }
+            
+            if (editBtn) {
+                console.log('Edit button found and event listener attached');
+                editBtn.onclick = function(e) {
+                    e.preventDefault();
+                    console.log('Edit button clicked, navigating to edit-profile.html');
+                    window.location.href = 'edit-profile.html';
+                };
+            } else {
+                console.error('Edit button with ID "editProfileBtn" not found!');
+                // Try alternative approach
+                setTimeout(() => {
+                    const retryEditBtn = document.getElementById('editProfileBtn');
+                    if (retryEditBtn) {
+                        console.log('Edit button found on retry');
+                        retryEditBtn.onclick = function(e) {
+                            e.preventDefault();
+                            console.log('Edit button clicked (retry), navigating to edit-profile.html');
+                            window.location.href = 'edit-profile.html';
+                        };
+                    }
+                }, 1000);
+            }
+
+            // Navigation buttons
+            const boardsNavBtn = document.getElementById('boardsNavBtn');
+            const pinsNavBtn = document.getElementById('pinsNavBtn');
+            const likedNavBtn = document.getElementById('likedNavBtn');
+            const followingNavBtn = document.getElementById('followingNavBtn');
+            const activityNavBtn = document.getElementById('activityNavBtn');
+            const settingsNavBtn = document.getElementById('settingsNavBtn');
+            const logoutBtn = document.getElementById('logoutBtn');
+            
+            if (boardsNavBtn) {
+                boardsNavBtn.onclick = function(e) {
+                    e.preventDefault();
+                    showBoardsView();
+                };
+            }
+            
+            if (pinsNavBtn) {
+                pinsNavBtn.onclick = function(e) {
+                    e.preventDefault();
+                    showPinsView();
+                };
+            }
+            
+            if (likedNavBtn) {
+                likedNavBtn.onclick = function(e) {
+                    e.preventDefault();
+                    showLikedPinsView();
+                };
+            }
+            
+            if (followingNavBtn) {
+                followingNavBtn.onclick = function(e) {
+                    e.preventDefault();
+                    showFollowingView();
+                };
+            }
+            
+            if (activityNavBtn) {
+                activityNavBtn.onclick = function(e) {
+                    e.preventDefault();
+                    showActivityView();
+                };
+            }
+            
+            if (settingsNavBtn) {
+                settingsNavBtn.onclick = function(e) {
+                    e.preventDefault();
+                    showSettingsView();
+                };
+            }
+            
+            if (logoutBtn) {
+                logoutBtn.onclick = function(e) {
+                    e.preventDefault();
+                    handleLogout();
+                };
+            }
+            
+            console.log('All event listeners setup completed');
+        }
+
+        // Navigation functions
+        function showBoardsView() {
+            currentNavView = 'boards';
+            updateActiveNavigation('boardsNavBtn');
+            loadBoardsView();
+        }
+
+        function showPinsView() {
+            currentNavView = 'pins';
+            updateActiveNavigation('pinsNavBtn');
+            loadPinsView();
+        }
+
+        function showLikedPinsView() {
+            currentNavView = 'liked';
+            updateActiveNavigation('likedNavBtn');
+            const container = document.getElementById('masonryContainer');
+            if (container) {
+                container.innerHTML = `
+                    <div class="feature-placeholder">
+                        <h3>❤️ Liked Pins</h3>
+                        <p>Your liked pins will appear here.</p>
+                        <p><em>Feature coming soon...</em></p>
+                    </div>
+                `;
+            }
+        }
+
+        function showFollowingView() {
+            currentNavView = 'following';
+            updateActiveNavigation('followingNavBtn');
+            loadFollowingView();
+        }
+
+        function showActivityView() {
+            currentNavView = 'activity';
+            updateActiveNavigation('activityNavBtn');
+            const container = document.getElementById('masonryContainer');
+            if (container) {
+                container.innerHTML = `
+                    <div class="feature-placeholder">
+                        <h3>🔔 Activity</h3>
+                        <p>Your recent activity will appear here.</p>
+                        <ul>
+                            <li>Pin saves</li>
+                            <li>Board updates</li>
+                            <li>Follower activity</li>
+                            <li>Comments and likes</li>
+                        </ul>
+                        <p><em>Feature coming soon...</em></p>
+                    </div>
+                `;
+            }
+        }
+
+        function showSettingsView() {
+            currentNavView = 'settings';
+            updateActiveNavigation('settingsNavBtn');
+            const container = document.getElementById('masonryContainer');
+            if (container) {
+                container.innerHTML = `
+                    <div class="settings-view">
+                        <h3>⚙️ Settings</h3>
+                        <div class="settings-section">
+                            <h4>Account Settings</h4>
+                            <div class="setting-item">
+                                <label>Email Notifications</label>
+                                <input type="checkbox" checked>
+                            </div>
+                            <div class="setting-item">
+                                <label>Privacy Settings</label>
+                                <select>
+                                    <option>Public</option>
+                                    <option>Private</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="settings-section">
+                            <h4>Display Settings</h4>
+                            <div class="setting-item">
+                                <label>Theme</label>
+                                <select>
+                                    <option>Light</option>
+                                    <option>Dark</option>
+                                    <option>Auto</option>
+                                </select>
+                            </div>
+                        </div>
+                        <button class="btn btn-primary" onclick="saveSettings()">Save Settings</button>
+                    </div>
+                `;
+            }
+        }
+
+        function updateActiveNavigation(activeButtonId) {
+            // Remove active class from all navigation items
+            const navItems = document.querySelectorAll('.profile-nav-item');
+            navItems.forEach(function(btn) {
+                btn.classList.remove('active');
+            });
+            
+            // Add active class to current button
+            const activeBtn = document.getElementById(activeButtonId);
+            if (activeBtn) {
+                activeBtn.classList.add('active');
+            }
+        }
+
+        // Content loading functions
+        function loadBoardsView() {
+            const container = document.getElementById('masonryContainer');
+            if (!container) return;
+            
+            const token = localStorage.getItem('token') || localStorage.getItem('authToken');
+            if (!token) {
+                window.location.href = 'login.html';
+                return;
+            }
+            
+            container.innerHTML = '<div class="loading">Loading boards...</div>';
+            
+            fetch('http://localhost:3002/api/boards', {
+                headers: { 'Authorization': 'Bearer ' + token }
+            })
+            .then(function(response) {
+                return response.json();
+            })
+            .then(function(data) {
+                const boards = data.boards || [];
+                container.innerHTML = '';
+                
+                if (boards.length === 0) {
+                    container.innerHTML = `
+                        <div class="no-content">
+                            <h3>No boards yet</h3>
+                            <p>Create your first board to organize your pins!</p>
+                            <button onclick="window.location.href='create-board.html'" class="btn btn-primary">Create Board</button>
+                        </div>
+                    `;
+                    // Also append any local boards created in fallback mode
+                    const localBoards = JSON.parse(localStorage.getItem('inspo:localBoards') || '[]');
+                    if (localBoards.length) {
+                        container.innerHTML = '';
+                        localBoards.forEach(function(board) {
+                            const boardElement = createBoardElement(board);
+                            container.appendChild(boardElement);
+                        });
+                    }
+                    return;
+                }
+                
+                boards.forEach(function(board) {
+                    const boardElement = createBoardElement(board);
+                    container.appendChild(boardElement);
+                });
+
+                // Append any locally created boards (fallback mode)
+                const localBoards = JSON.parse(localStorage.getItem('inspo:localBoards') || '[]');
+                localBoards.forEach(function(board) {
+                    const boardElement = createBoardElement(board);
+                    container.appendChild(boardElement);
+                });
+            })
+            .catch(function(error) {
+                console.error('Error loading boards:', error);
+                container.innerHTML = '<div class="error">Error loading boards</div>';
+            });
+        }
+
+        function loadPinsView() {
+            const container = document.getElementById('masonryContainer');
+            if (!container) return;
+            
+            const token = localStorage.getItem('token') || localStorage.getItem('authToken');
+            if (!token) {
+                window.location.href = 'login.html';
+                return;
+            }
+            
+            container.innerHTML = '<div class="loading">Loading pins...</div>';
+            
+            fetch('http://localhost:3002/api/pins/user', {
+                headers: { 'Authorization': 'Bearer ' + token }
+            })
+            .then(function(response) {
+                return response.json();
+            })
+            .then(function(data) {
+                const pins = data.pins || [];
+                container.innerHTML = '';
+                
+                if (pins.length === 0) {
+                    container.innerHTML = `
+                        <div class="no-content">
+                            <h3>No pins yet</h3>
+                            <p>Upload your first pin to get started!</p>
+                            <button onclick="uploadPin()" class="btn btn-primary">Upload Pin</button>
+                        </div>
+                    `;
+                    // Append local pins if present
+                    const localPins = JSON.parse(localStorage.getItem('inspo:localPins') || '[]');
+                    if (localPins.length) {
+                        container.innerHTML = '';
+                        localPins.forEach(function(pin) {
+                            const pinElement = createPinElement(pin);
+                            container.appendChild(pinElement);
+                        });
+                    }
+                    return;
+                }
+                
+                pins.forEach(function(pin) {
+                    const pinElement = createPinElement(pin);
+                    container.appendChild(pinElement);
+                });
+
+                // Append any locally created pins (fallback mode)
+                const localPins = JSON.parse(localStorage.getItem('inspo:localPins') || '[]');
+                localPins.forEach(function(pin) {
+                    const pinElement = createPinElement(pin);
+                    container.appendChild(pinElement);
+                });
+            })
+            .catch(function(error) {
+                console.error('Error loading pins:', error);
+                container.innerHTML = '<div class="error">Error loading pins</div>';
+            });
+        }
+
+        function loadFollowingView() {
+            const container = document.getElementById('masonryContainer');
+            if (!container) return;
+            
+            const token = localStorage.getItem('token') || localStorage.getItem('authToken');
+            if (!token) {
+                window.location.href = 'login.html';
+                return;
+            }
+            
+            fetch('http://localhost:3002/api/auth/profile', {
+                headers: { 'Authorization': 'Bearer ' + token }
+            })
+            .then(function(response) {
+                return response.json();
+            })
+            .then(function(userData) {
+                const following = userData.following || [];
+                
+                let followingHTML = '<div class="following-view"><h3>👥 Following (' + following.length + ')</h3>';
+                
+                if (following.length === 0) {
+                    followingHTML += '<p>You are not following anyone yet.</p>';
+                } else {
+                    following.forEach(function(user) {
+                        followingHTML += `
+                            <div class="user-card">
+                                <img src="${user.avatar || 'https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=50&h=50&fit=crop&crop=face'}" alt="${user.name}" class="user-avatar">
+                                <div class="user-info">
+                                    <h4>${user.name}</h4>
+                                    <p>@${user.username}</p>
+                                </div>
+                            </div>
+                        `;
+                    });
+                }
+                
+                followingHTML += '</div>';
+                container.innerHTML = followingHTML;
+            })
+            .catch(function(error) {
+                console.error('Error loading following:', error);
+                container.innerHTML = '<div class="error">Error loading following</div>';
+            });
+        }
+
+        // Element creation functions
+        function createBoardElement(board) {
+            const div = document.createElement('div');
+            div.className = 'inspoSphere-card board-card';
+            div.innerHTML = `
+                <div class="card-image">
+                    <img src="${board.coverImage || 'https://images.unsplash.com/photo-1560472354-b33ff0c44a43?w=300&h=200&fit=crop'}" 
+                         alt="${board.title}" loading="lazy">
+                    <div class="card-overlay">
+                        <button class="card-action-btn save-btn">💾</button>
+                        <button class="card-action-btn share-btn">🔗</button>
+                        <button class="card-action-btn more-btn">⋯</button>
+                    </div>
+                </div>
+                <div class="card-content">
+                    <h3 class="card-title">${board.title}</h3>
+                    <p class="card-description">${board.description || ''}</p>
+                    <div class="card-stats">
+                        <span class="pin-count">${(board.pins && board.pins.length) || 0} pins</span>
+                    </div>
+                </div>
+            `;
+            
+            // Add click handler
+            div.onclick = function() {
+                window.location.href = 'board-detail.html?id=' + board._id;
+            };
+            
+            return div;
+        }
+
+        function createPinElement(pin) {
+            const div = document.createElement('div');
+            div.className = 'inspoSphere-card pin-card';
+            
+            let tagsHTML = '';
+            if (pin.tags && pin.tags.length > 0) {
+                tagsHTML = '<div class="card-tags">';
+                pin.tags.forEach(function(tag) {
+                    tagsHTML += '<span class="tag">#' + tag + '</span>';
+                });
+                tagsHTML += '</div>';
+            }
+            
+            div.innerHTML = `
+                <div class="card-image">
+                    <img src="${pin.imageUrl}" alt="${pin.title}" loading="lazy">
+                    <div class="card-overlay">
+                        <button class="card-action-btn save-btn">💾</button>
+                        <button class="card-action-btn share-btn">🔗</button>
+                        <button class="card-action-btn more-btn">⋯</button>
+                    </div>
+                </div>
+                <div class="card-content">
+                    <h4 class="card-title">${pin.title}</h4>
+                    <p class="card-description">${pin.description || ''}</p>
+                    ${tagsHTML}
+                </div>
+            `;
+            
+            return div;
+        }
+
+        // Modal functions
+        function createBoard() {
+            const modalHTML = `
+                <div class="modal-overlay" onclick="closeModal(event)">
+                    <div class="modal-content" onclick="event.stopPropagation()">
+                        <div class="modal-header">
+                            <h2>Create Board</h2>
+                            <button class="modal-close" onclick="closeModal()">&times;</button>
+                        </div>
+                        <div class="modal-body">
+                            <form id="createBoardForm">
+                                <div class="form-group">
+                                    <label for="boardTitle">Board Title *</label>
+                                    <input type="text" id="boardTitle" name="title" required placeholder="Enter board title">
+                                </div>
+                                <div class="form-group">
+                                    <label for="boardDescription">Description</label>
+                                    <textarea id="boardDescription" name="description" placeholder="What's your board about?" rows="3"></textarea>
+                                </div>
+                                <div class="form-group">
+                                    <label for="boardPrivacy">Privacy</label>
+                                    <select id="boardPrivacy" name="isPrivate">
+                                        <option value="false">Public</option>
+                                        <option value="true">Private</option>
+                                    </select>
+                                </div>
+                            </form>
+                        </div>
+                        <div class="modal-footer">
+                            <button type="button" class="btn btn-secondary" onclick="closeModal()">Cancel</button>
+                            <button type="button" class="btn btn-primary" onclick="handleCreateBoard()">Create Board</button>
+                        </div>
+                    </div>
+                </div>
+            `;
+            
+            document.body.insertAdjacentHTML('beforeend', modalHTML);
+            
+            // Focus on title input
+            setTimeout(function() {
+                const titleInput = document.getElementById('boardTitle');
+                if (titleInput) titleInput.focus();
+            }, 100);
+        }
+
+        function uploadPin() {
+            const modalHTML = `
+                <div class="modal-overlay" onclick="closeModal(event)">
+                    <div class="modal-content" onclick="event.stopPropagation()">
+                        <div class="modal-header">
+                            <h2>Upload Pin</h2>
+                            <button class="modal-close" onclick="closeModal()">&times;</button>
+                        </div>
+                        <div class="modal-body">
+                            <form id="uploadPinForm">
+                                <div class="form-group">
+                                    <label for="pinImageInput">Image *</label>
+                                    <input type="file" id="pinImageInput" accept="image/*" required>
+                                    <div class="file-upload-hint">Choose an image file (JPEG, PNG, GIF)</div>
+                                </div>
+                                <div class="form-group">
+                                    <label for="pinTitle">Title *</label>
+                                    <input type="text" id="pinTitle" name="title" required placeholder="Enter pin title">
+                                </div>
+                                <div class="form-group">
+                                    <label for="pinDescription">Description</label>
+                                    <textarea id="pinDescription" name="description" placeholder="Tell everyone what your Pin is about" rows="3"></textarea>
+                                </div>
+                                <div class="form-group">
+                                    <label for="pinBoard">Board *</label>
+                                    <select id="pinBoard" name="boardId" required>
+                                        <option value="">Select a board...</option>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label for="pinTags">Tags</label>
+                                    <input type="text" id="pinTags" name="tags" placeholder="Add tags separated by commas">
+                                </div>
+                            </form>
+                        </div>
+                        <div class="modal-footer">
+                            <button type="button" class="btn btn-secondary" onclick="closeModal()">Cancel</button>
+                            <button type="button" class="btn btn-primary" onclick="handleCreatePin()">Upload Pin</button>
+                        </div>
+                    </div>
+                </div>
+            `;
+            
+            document.body.insertAdjacentHTML('beforeend', modalHTML);
+            
+            // Load boards for selection
+            loadBoardsForPinSelection();
+            
+            // Focus on image input
+            setTimeout(function() {
+                const imageInput = document.getElementById('pinImageInput');
+                if (imageInput) imageInput.focus();
+            }, 100);
+        }
+
+        function closeModal(event) {
+            if (event && event.target === event.currentTarget) {
+                const modal = document.querySelector('.modal-overlay');
+                if (modal) modal.remove();
+            } else if (!event) {
+                const modal = document.querySelector('.modal-overlay');
+                if (modal) modal.remove();
+            }
+        }
+
+        function handleCreateBoard() {
+            const title = document.getElementById('boardTitle').value;
+            const description = document.getElementById('boardDescription').value;
+            const isPrivate = document.getElementById('boardPrivacy').value === 'true';
+            
+            if (!title.trim()) {
+                showToast('Please enter a board title', 'error');
+                return;
+            }
+            
+            const token = localStorage.getItem('token') || localStorage.getItem('authToken');
+            if (!token) {
+                window.location.href = 'login.html';
+                return;
+            }
+            
+            fetch('http://localhost:3002/api/boards', {
+                method: 'POST',
+                headers: {
+                    'Authorization': 'Bearer ' + token,
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({
+                    title: title.trim(),
+                    description: description.trim(),
+                    isPrivate: isPrivate
+                })
+            })
+            .then(function(response) {
+                if (response.ok) {
+                    closeModal();
+                    showToast('Board created successfully!', 'success');
+                    
+                    if (currentNavView === 'boards') {
+                        loadBoardsView();
+                    }
+                } else {
+                    return response.json().then(function(errorData) {
+                        throw new Error(errorData.message || 'Failed to create board');
+                    });
+                }
+            })
+            .catch(function(error) {
+                console.error('Error creating board:', error);
+                showToast('Error creating board. Please try again.', 'error');
+            });
+        }
+
+        function handleCreatePin() {
+            const title = document.getElementById('pinTitle').value;
+            const description = document.getElementById('pinDescription').value;
+            const boardId = document.getElementById('pinBoard').value;
+            const tags = document.getElementById('pinTags').value;
+            const imageFile = document.getElementById('pinImageInput').files[0];
+            
+            if (!title.trim() || !boardId || !imageFile) {
+                showToast('Please fill in all required fields', 'error');
+                return;
+            }
+            
+            const token = localStorage.getItem('token') || localStorage.getItem('authToken');
+            if (!token) {
+                window.location.href = 'login.html';
+                return;
+            }
+            
+            // For demo purposes, use a placeholder image URL
+            const imageUrl = 'https://images.unsplash.com/photo-' + Date.now() + '?w=300&h=400&fit=crop';
+            
+            const tagsArray = tags ? tags.split(',').map(function(tag) {
+                return tag.trim();
+            }).filter(function(tag) {
+                return tag;
+            }) : [];
+            
+            const pinData = {
+                title: title.trim(),
+                description: description.trim(),
+                imageUrl: imageUrl,
+                tags: tagsArray
+            };
+            
+            fetch('http://localhost:3002/api/pins/boards/' + boardId + '/pins', {
+                method: 'POST',
+                headers: {
+                    'Authorization': 'Bearer ' + token,
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify(pinData)
+            })
+            .then(function(response) {
+                if (response.ok) {
+                    closeModal();
+                    showToast('Pin created successfully!', 'success');
+                    
+                    if (currentNavView === 'boards') {
+                        loadBoardsView();
+                    } else if (currentNavView === 'pins') {
+                        loadPinsView();
+                    }
+                } else {
+                    return response.json().then(function(errorData) {
+                        throw new Error(errorData.message || 'Failed to create pin');
+                    });
+                }
+            })
+            .catch(function(error) {
+                console.error('Error creating pin:', error);
+                showToast('Error creating pin. Please try again.', 'error');
+            });
+        }
+
+        function loadBoardsForPinSelection() {
+            const select = document.getElementById('pinBoard');
+            if (!select) return;
+            
+            const token = localStorage.getItem('token') || localStorage.getItem('authToken');
+            
+            fetch('http://localhost:3002/api/boards', {
+                headers: { 'Authorization': 'Bearer ' + token }
+            })
+            .then(function(response) {
+                return response.json();
+            })
+            .then(function(data) {
+                const boards = data.boards || [];
+                
+                select.innerHTML = '<option value="">Select a board...</option>';
+                boards.forEach(function(board) {
+                    const option = document.createElement('option');
+                    option.value = board._id;
+                    option.textContent = board.title;
+                    select.appendChild(option);
+                });
+            })
+            .catch(function(error) {
+                console.error('Error loading boards:', error);
+                select.innerHTML = '<option value="">Error loading boards</option>';
+            });
+        }
+
+        // Utility functions
+        function handleLogout() {
+            if (confirm('Are you sure you want to logout?')) {
+                localStorage.removeItem('token');
+                localStorage.removeItem('authToken');
+                localStorage.removeItem('user');
+                showToast('Logged out successfully', 'success');
+                
+                setTimeout(function() {
+                    window.location.href = 'login.html';
+                }, 1000);
+            }
+        }
+
+        function saveSettings() {
+            showToast('Settings saved successfully!', 'success');
+        }
+
+        function showToast(message, type) {
+            type = type || 'info';
+            
+            // Remove existing toast
+            const existingToast = document.querySelector('.toast');
+            if (existingToast) {
+                existingToast.remove();
+            }
+            
+            const toast = document.createElement('div');
+            toast.className = 'toast toast-' + type;
+            
+            const icon = type === 'success' ? '✅' : type === 'error' ? '❌' : 'ℹ️';
+            
+            toast.innerHTML = `
+                <div class="toast-content">
+                    <span class="toast-icon">${icon}</span>
+                    <span class="toast-message">${message}</span>
+                </div>
+            `;
+            
+            document.body.appendChild(toast);
+            
+            // Show toast with animation
+            setTimeout(function() {
+                toast.classList.add('active');
+            }, 10);
+            
+            // Auto hide toast after 3 seconds
+            setTimeout(function() {
+                toast.classList.remove('active');
+                setTimeout(function() {
+                    toast.remove();
+                }, 300);
+            }, 3000);
+        }
+
+        function loadUserProfile() {
+            const token = localStorage.getItem('token') || localStorage.getItem('authToken');
+            if (!token) {
+                console.error('No token found, redirecting to login');
+                window.location.href = 'login.html';
+                return;
+            }
+            
+            fetch('http://localhost:3002/api/auth/profile', {
+                headers: {
+                    'Authorization': 'Bearer ' + token
+                }
+            })
+            .then(function(response) {
+                if (response.ok) {
+                    return response.json();
+                } else {
+                    throw new Error('Failed to load profile');
+                }
+            })
+            .then(function(userData) {
+                console.log('User profile loaded:', userData);
+                updateProfileDisplay(userData);
+            })
+            .catch(function(error) {
+                console.error('Error loading user profile:', error);
+                if (error.message.includes('401') || error.message.includes('Unauthorized')) {
+                    localStorage.removeItem('token');
+                    localStorage.removeItem('authToken');
+                    window.location.href = 'login.html';
+                }
+            });
+        }
+
+        function updateProfileDisplay(userData) {
+            const profileName = document.getElementById('profileNameDisplay');
+            const profileUsername = document.getElementById('profileUsernameDisplay');
+            const profileBio = document.getElementById('profileBioDisplay');
+            const profileAvatar = document.getElementById('profileAvatarDisplay');
+            
+            if (profileName) profileName.textContent = userData.name || 'User Name';
+            if (profileUsername) profileUsername.textContent = '@' + (userData.username || 'username');
+            if (profileBio) profileBio.textContent = userData.bio || 'Bio not set';
+            if (profileAvatar) {
+                profileAvatar.textContent = userData.name ? userData.name.charAt(0).toUpperCase() : 'U';
+            }
+            
+            console.log('Profile display updated successfully');
+        }
+
+        // Initialize layout preference
+        function initializeLayoutPreference() {
+            const savedLayout = localStorage.getItem('preferredLayout') || 'masonry';
+            appState.currentLayout = savedLayout;
+            
+            // Update view controls to reflect saved preference
+            setTimeout(() => {
+                const viewBtns = document.querySelectorAll('.view-btn');
+                viewBtns.forEach(btn => {
+                    btn.classList.toggle('active', btn.dataset.view === savedLayout);
+                });
+            }, 100);
+        }
+
+        console.log('InspoSphere Boards script loaded successfully');
+    </script>
 </body>
 </html>

@@ -1,0 +1,784 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Edit Profile - InspoSphere</title>
+    <link rel="stylesheet" href="css/main.css">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎨</text></svg>">
+    <style>
+        /* Dedicated Edit Profile Page Styles */
+        .edit-profile-container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 40px 20px;
+            background: linear-gradient(135deg, #f8fbff 0%, #e3f2fd 100%);
+            min-height: 100vh;
+        }
+
+        .edit-profile-card {
+            background: white;
+            border-radius: 24px;
+            padding: 40px;
+            box-shadow: 0 20px 60px rgba(74, 144, 226, 0.15);
+            border: 1px solid #e3f2fd;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .edit-profile-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 6px;
+            background: linear-gradient(90deg, #4a90e2, #2980b9, #8e44ad);
+        }
+
+        .profile-header {
+            text-align: center;
+            margin-bottom: 40px;
+            position: relative;
+        }
+
+        .profile-header h1 {
+            font-size: 32px;
+            font-weight: 700;
+            color: #2c3e50;
+            margin: 0 0 8px 0;
+            letter-spacing: -0.5px;
+        }
+
+        .profile-header p {
+            color: #6c757d;
+            font-size: 16px;
+            margin: 0;
+        }
+
+        .back-button {
+            position: absolute;
+            left: 0;
+            top: 50%;
+            transform: translateY(-50%);
+            background: #f8f9fa;
+            border: 2px solid #dee2e6;
+            color: #6c757d;
+            padding: 12px 16px;
+            border-radius: 50px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.3s ease;
+        }
+
+        .back-button:hover {
+            background: #4a90e2;
+            color: white;
+            border-color: #4a90e2;
+            transform: translateY(-50%) translateX(-4px);
+        }
+
+        .profile-picture-section {
+            text-align: center;
+            margin-bottom: 40px;
+            padding: 32px;
+            background: linear-gradient(135deg, #fff 0%, #f8fbff 100%);
+            border-radius: 20px;
+            border: 2px dashed #e3f2fd;
+            transition: all 0.3s ease;
+        }
+
+        .profile-picture-section:hover {
+            border-color: #4a90e2;
+            background: linear-gradient(135deg, #f0f8ff 0%, #e3f2fd 100%);
+        }
+
+        .current-avatar {
+            width: 150px;
+            height: 150px;
+            border-radius: 50%;
+            margin: 0 auto 24px;
+            position: relative;
+            overflow: hidden;
+            border: 4px solid #4a90e2;
+            box-shadow: 0 10px 30px rgba(74, 144, 226, 0.3);
+            background: linear-gradient(135deg, #4a90e2, #2980b9);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 48px;
+            font-weight: 700;
+            color: white;
+            letter-spacing: -1px;
+        }
+
+        .current-avatar img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            border-radius: 50%;
+        }
+
+        .picture-upload-controls {
+            display: flex;
+            gap: 12px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .upload-btn, .remove-btn {
+            padding: 12px 24px;
+            border-radius: 50px;
+            font-weight: 600;
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: 2px solid;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .upload-btn {
+            background: #4a90e2;
+            color: white;
+            border-color: #4a90e2;
+        }
+
+        .upload-btn:hover {
+            background: #357abd;
+            border-color: #357abd;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(74, 144, 226, 0.4);
+        }
+
+        .remove-btn {
+            background: white;
+            color: #dc3545;
+            border-color: #dc3545;
+        }
+
+        .remove-btn:hover {
+            background: #dc3545;
+            color: white;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(220, 53, 69, 0.4);
+        }
+
+        .form-section {
+            margin-bottom: 32px;
+        }
+
+        .form-section h3 {
+            font-size: 20px;
+            font-weight: 600;
+            color: #2c3e50;
+            margin: 0 0 20px 0;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .form-section h3::before {
+            content: '';
+            width: 4px;
+            height: 24px;
+            background: linear-gradient(135deg, #4a90e2, #2980b9);
+            border-radius: 2px;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 24px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .form-group.full-width {
+            grid-column: 1 / -1;
+        }
+
+        .form-group label {
+            font-weight: 600;
+            color: #495057;
+            margin-bottom: 8px;
+            font-size: 14px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .form-group input,
+        .form-group textarea {
+            padding: 16px 20px;
+            border: 2px solid #e9ecef;
+            border-radius: 16px;
+            font-size: 16px;
+            transition: all 0.3s ease;
+            background: white;
+            color: #495057;
+        }
+
+        .form-group input:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: #4a90e2;
+            box-shadow: 0 0 0 3px rgba(74, 144, 226, 0.1);
+            transform: translateY(-2px);
+        }
+
+        .form-group textarea {
+            resize: vertical;
+            min-height: 120px;
+            font-family: inherit;
+        }
+
+        .char-counter {
+            font-size: 12px;
+            color: #6c757d;
+            text-align: right;
+            margin-top: 4px;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 16px;
+            justify-content: center;
+            margin-top: 40px;
+            padding-top: 32px;
+            border-top: 2px solid #f8f9fa;
+        }
+
+        .btn-save {
+            background: linear-gradient(135deg, #4a90e2, #2980b9);
+            color: white;
+            border: none;
+            padding: 16px 32px;
+            border-radius: 50px;
+            font-weight: 600;
+            font-size: 16px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(74, 144, 226, 0.3);
+        }
+
+        .btn-save:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(74, 144, 226, 0.4);
+        }
+
+        .btn-cancel {
+            background: white;
+            color: #6c757d;
+            border: 2px solid #dee2e6;
+            padding: 16px 32px;
+            border-radius: 50px;
+            font-weight: 600;
+            font-size: 16px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+        }
+
+        .btn-cancel:hover {
+            background: #f8f9fa;
+            border-color: #4a90e2;
+            color: #4a90e2;
+            transform: translateY(-2px);
+        }
+
+        .success-message {
+            background: linear-gradient(135deg, #d4edda, #c3e6cb);
+            color: #155724;
+            padding: 16px 24px;
+            border-radius: 16px;
+            border-left: 4px solid #28a745;
+            margin-bottom: 24px;
+            display: none;
+            align-items: center;
+            gap: 12px;
+            font-weight: 600;
+        }
+
+        .error-message {
+            background: linear-gradient(135deg, #f8d7da, #f5c6cb);
+            color: #721c24;
+            padding: 16px 24px;
+            border-radius: 16px;
+            border-left: 4px solid #dc3545;
+            margin-bottom: 24px;
+            display: none;
+            align-items: center;
+            gap: 12px;
+            font-weight: 600;
+        }
+
+        /* Mobile Responsive */
+        @media (max-width: 768px) {
+            .edit-profile-container {
+                padding: 20px 16px;
+            }
+
+            .edit-profile-card {
+                padding: 24px;
+            }
+
+            .profile-header h1 {
+                font-size: 28px;
+            }
+
+            .back-button {
+                position: static;
+                transform: none;
+                margin-bottom: 20px;
+            }
+
+            .form-grid {
+                grid-template-columns: 1fr;
+                gap: 20px;
+            }
+
+            .current-avatar {
+                width: 120px;
+                height: 120px;
+                font-size: 36px;
+            }
+
+            .picture-upload-controls {
+                flex-direction: column;
+                align-items: center;
+            }
+
+            .action-buttons {
+                flex-direction: column;
+                align-items: center;
+            }
+
+            .btn-save, .btn-cancel {
+                width: 100%;
+                max-width: 300px;
+            }
+        }
+
+        /* Loading Animation */
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #4a90e2;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* Floating Input Effect */
+        .form-group.floating {
+            position: relative;
+        }
+
+        .form-group.floating input,
+        .form-group.floating textarea {
+            padding-top: 24px;
+        }
+
+        .form-group.floating label {
+            position: absolute;
+            top: 16px;
+            left: 20px;
+            transition: all 0.3s ease;
+            pointer-events: none;
+            background: white;
+            padding: 0 8px;
+            margin: 0;
+            text-transform: none;
+            letter-spacing: normal;
+        }
+
+        .form-group.floating input:focus + label,
+        .form-group.floating textarea:focus + label,
+        .form-group.floating input:not(:placeholder-shown) + label,
+        .form-group.floating textarea:not(:placeholder-shown) + label {
+            top: -8px;
+            font-size: 12px;
+            color: #4a90e2;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-container">
+            <a href="index.html" class="nav-logo">🎨 InspoSphere</a>
+            <ul class="nav-menu" id="navMenu">
+                <li><a href="boards.html" class="nav-link">My Boards</a></li>
+                <li><a href="profile.html" class="nav-link">Profile</a></li>
+                <li><a href="#" class="nav-link" onclick="handleLogout()">Logout</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <div class="edit-profile-container">
+        <div class="edit-profile-card">
+            <div class="profile-header">
+                <a href="boards.html" class="back-button">
+                    ← Back to Boards
+                </a>
+                <h1>Edit Your Profile</h1>
+                <p>Customize your InspoSphere presence</p>
+            </div>
+
+            <div class="success-message" id="successMessage">
+                ✅ Profile updated successfully!
+            </div>
+
+            <div class="error-message" id="errorMessage">
+                ❌ <span id="errorText">Something went wrong. Please try again.</span>
+            </div>
+
+            <!-- Profile Picture Section -->
+            <div class="profile-picture-section">
+                <div class="current-avatar" id="currentAvatar">
+                    U
+                </div>
+                <div class="picture-upload-controls">
+                    <input type="file" id="profilePictureInput" accept="image/*" style="display: none;">
+                    <button type="button" class="upload-btn" id="uploadBtn">
+                        📷 Change Photo
+                    </button>
+                    <button type="button" class="remove-btn" id="removeBtn" style="display: none;">
+                        🗑️ Remove Photo
+                    </button>
+                </div>
+            </div>
+
+            <!-- Profile Information Form -->
+            <form id="profileForm">
+                <div class="form-section">
+                    <h3>📝 Basic Information</h3>
+                    <div class="form-grid">
+                        <div class="form-group floating">
+                            <input type="text" id="fullName" placeholder=" " required>
+                            <label for="fullName">Full Name</label>
+                        </div>
+                        <div class="form-group floating">
+                            <input type="text" id="username" placeholder=" " required>
+                            <label for="username">Username</label>
+                        </div>
+                        <div class="form-group floating">
+                            <input type="email" id="email" placeholder=" ">
+                            <label for="email">Email Address</label>
+                        </div>
+                        <div class="form-group floating">
+                            <input type="text" id="location" placeholder=" ">
+                            <label for="location">Location</label>
+                        </div>
+                        <div class="form-group floating full-width">
+                            <textarea id="bio" placeholder=" " maxlength="200"></textarea>
+                            <label for="bio">Bio</label>
+                            <div class="char-counter">
+                                <span id="bioCounter">0</span>/200
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-section">
+                    <h3>🌐 Social Links</h3>
+                    <div class="form-grid">
+                        <div class="form-group floating">
+                            <input type="url" id="website" placeholder=" ">
+                            <label for="website">Website</label>
+                        </div>
+                        <div class="form-group floating">
+                            <input type="text" id="instagram" placeholder=" ">
+                            <label for="instagram">Instagram</label>
+                        </div>
+                        <div class="form-group floating">
+                            <input type="text" id="twitter" placeholder=" ">
+                            <label for="twitter">Twitter</label>
+                        </div>
+                        <div class="form-group floating">
+                            <input type="text" id="linkedin" placeholder=" ">
+                            <label for="linkedin">LinkedIn</label>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="action-buttons">
+                    <button type="submit" class="btn-save" id="saveBtn">
+                        Save Changes
+                    </button>
+                    <a href="boards.html" class="btn-cancel">
+                        Cancel
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // Profile edit functionality
+        let currentProfileData = {};
+        let hasProfilePicture = false;
+
+        // Load existing profile data
+        function loadProfileData() {
+            const storedProfile = localStorage.getItem('userProfile');
+            const storedUser = localStorage.getItem('user');
+            
+            if (storedProfile) {
+                try {
+                    currentProfileData = JSON.parse(storedProfile);
+                } catch (e) {
+                    console.warn('Invalid stored profile data');
+                }
+            } else if (storedUser) {
+                try {
+                    const user = JSON.parse(storedUser);
+                    currentProfileData = {
+                        name: user.name || '',
+                        username: user.username || '',
+                        email: user.email || '',
+                        bio: user.bio || '',
+                        location: user.location || '',
+                        profilePicture: user.profilePicture || null,
+                        website: user.website || '',
+                        instagram: user.instagram || '',
+                        twitter: user.twitter || '',
+                        linkedin: user.linkedin || ''
+                    };
+                } catch (e) {
+                    console.warn('Invalid stored user data');
+                }
+            }
+
+            // Set default values if no data found
+            if (!currentProfileData.name) {
+                currentProfileData = {
+                    name: 'Demo User',
+                    username: 'demouser',
+                    email: 'demo@insposphere.com',
+                    bio: 'Welcome to InspoSphere! Edit your profile to get started.',
+                    location: '',
+                    profilePicture: null,
+                    website: '',
+                    instagram: '',
+                    twitter: '',
+                    linkedin: ''
+                };
+            }
+
+            populateForm();
+        }
+
+        // Populate form with current data
+        function populateForm() {
+            document.getElementById('fullName').value = currentProfileData.name || '';
+            document.getElementById('username').value = currentProfileData.username || '';
+            document.getElementById('email').value = currentProfileData.email || '';
+            document.getElementById('bio').value = currentProfileData.bio || '';
+            document.getElementById('location').value = currentProfileData.location || '';
+            document.getElementById('website').value = currentProfileData.website || '';
+            document.getElementById('instagram').value = currentProfileData.instagram || '';
+            document.getElementById('twitter').value = currentProfileData.twitter || '';
+            document.getElementById('linkedin').value = currentProfileData.linkedin || '';
+
+            // Update avatar
+            updateAvatarDisplay();
+            updateBioCounter();
+        }
+
+        // Update avatar display
+        function updateAvatarDisplay() {
+            const avatar = document.getElementById('currentAvatar');
+            const removeBtn = document.getElementById('removeBtn');
+
+            if (currentProfileData.profilePicture) {
+                avatar.innerHTML = `<img src="${currentProfileData.profilePicture}" alt="Profile Picture">`;
+                removeBtn.style.display = 'block';
+                hasProfilePicture = true;
+            } else {
+                const initial = currentProfileData.name ? currentProfileData.name.charAt(0).toUpperCase() : 'U';
+                avatar.innerHTML = initial;
+                removeBtn.style.display = 'none';
+                hasProfilePicture = false;
+            }
+        }
+
+        // Profile picture upload
+        document.getElementById('uploadBtn').addEventListener('click', function() {
+            document.getElementById('profilePictureInput').click();
+        });
+
+        document.getElementById('profilePictureInput').addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            if (file) {
+                if (file.size > 5 * 1024 * 1024) {
+                    showError('Profile picture must be less than 5MB');
+                    return;
+                }
+
+                if (!file.type.startsWith('image/')) {
+                    showError('Please select an image file');
+                    return;
+                }
+
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    currentProfileData.profilePicture = e.target.result;
+                    updateAvatarDisplay();
+                    showSuccess('Profile picture updated! Don\'t forget to save your changes.');
+                };
+                reader.readAsDataURL(file);
+            }
+        });
+
+        // Remove profile picture
+        document.getElementById('removeBtn').addEventListener('click', function() {
+            currentProfileData.profilePicture = null;
+            updateAvatarDisplay();
+            document.getElementById('profilePictureInput').value = '';
+            showSuccess('Profile picture removed! Don\'t forget to save your changes.');
+        });
+
+        // Bio character counter
+        document.getElementById('bio').addEventListener('input', updateBioCounter);
+
+        function updateBioCounter() {
+            const bio = document.getElementById('bio');
+            const counter = document.getElementById('bioCounter');
+            const length = bio.value.length;
+            counter.textContent = length;
+            
+            if (length > 180) {
+                counter.style.color = '#dc3545';
+            } else if (length > 150) {
+                counter.style.color = '#ffc107';
+            } else {
+                counter.style.color = '#6c757d';
+            }
+        }
+
+        // Form submission
+        document.getElementById('profileForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            saveProfile();
+        });
+
+        function saveProfile() {
+            const saveBtn = document.getElementById('saveBtn');
+            const originalText = saveBtn.innerHTML;
+            
+            // Show loading state
+            saveBtn.innerHTML = '<span class="loading"></span> Saving...';
+            saveBtn.disabled = true;
+
+            // Collect form data
+            const formData = {
+                name: document.getElementById('fullName').value.trim(),
+                username: document.getElementById('username').value.trim(),
+                email: document.getElementById('email').value.trim(),
+                bio: document.getElementById('bio').value.trim(),
+                location: document.getElementById('location').value.trim(),
+                website: document.getElementById('website').value.trim(),
+                instagram: document.getElementById('instagram').value.trim(),
+                twitter: document.getElementById('twitter').value.trim(),
+                linkedin: document.getElementById('linkedin').value.trim(),
+                profilePicture: currentProfileData.profilePicture
+            };
+
+            // Validation
+            if (!formData.name) {
+                showError('Please enter your full name');
+                resetSaveButton();
+                return;
+            }
+
+            if (!formData.username) {
+                showError('Please enter a username');
+                resetSaveButton();
+                return;
+            }
+
+            // Simulate save delay for better UX
+            setTimeout(() => {
+                try {
+                    // Save to localStorage
+                    localStorage.setItem('userProfile', JSON.stringify(formData));
+                    localStorage.setItem('user', JSON.stringify(formData)); // Backward compatibility
+
+                    showSuccess('Profile updated successfully!');
+                    
+                    // Redirect back to boards after a delay
+                    setTimeout(() => {
+                        window.location.href = 'boards.html';
+                    }, 1500);
+                    
+                } catch (error) {
+                    showError('Failed to save profile. Please try again.');
+                    console.error('Save error:', error);
+                }
+                
+                resetSaveButton();
+            }, 1000);
+
+            function resetSaveButton() {
+                saveBtn.innerHTML = originalText;
+                saveBtn.disabled = false;
+            }
+        }
+
+        // Utility functions
+        function showSuccess(message) {
+            const successMsg = document.getElementById('successMessage');
+            successMsg.style.display = 'flex';
+            successMsg.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            
+            setTimeout(() => {
+                successMsg.style.display = 'none';
+            }, 5000);
+        }
+
+        function showError(message) {
+            const errorMsg = document.getElementById('errorMessage');
+            const errorText = document.getElementById('errorText');
+            errorText.textContent = message;
+            errorMsg.style.display = 'flex';
+            errorMsg.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            
+            setTimeout(() => {
+                errorMsg.style.display = 'none';
+            }, 5000);
+        }
+
+        function handleLogout() {
+            localStorage.removeItem('token');
+            localStorage.removeItem('authToken');
+            localStorage.removeItem('user');
+            localStorage.removeItem('userProfile');
+            window.location.href = 'login.html';
+        }
+
+        // Initialize page
+        document.addEventListener('DOMContentLoaded', function() {
+            loadProfileData();
+        });
+    </script>
+</body>
+</html>
