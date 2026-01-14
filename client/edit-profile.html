@@ -6,6 +6,21 @@
     <title>Edit Profile - InspoSphere</title>
     <link rel="stylesheet" href="css/main.css">
     <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎨</text></svg>">
+    
+    <!-- Theme Application Script -->
+    <script>
+        // Apply theme immediately on page load
+        (function() {
+            const settings = JSON.parse(localStorage.getItem('inspoSphereSettings') || '{}');
+            if (settings.darkMode) {
+                document.body.classList.add('dark-mode');
+            }
+            if (settings.colorScheme) {
+                document.body.classList.add('theme-' + settings.colorScheme);
+            }
+        })();
+    </script>
+    
     <style>
         /* Dedicated Edit Profile Page Styles */
         .edit-profile-container {
@@ -719,15 +734,26 @@
             // Simulate save delay for better UX
             setTimeout(() => {
                 try {
+                    // Debug: Show what we're saving
+                    console.log('Saving profile data:', formData);
+                    
                     // Save to localStorage
                     localStorage.setItem('userProfile', JSON.stringify(formData));
                     localStorage.setItem('user', JSON.stringify(formData)); // Backward compatibility
 
+                    // Also trigger a profile update event for boards page
+                    localStorage.setItem('profileUpdated', Date.now().toString());
+
+                    // Verify the data was saved
+                    console.log('Saved userProfile:', localStorage.getItem('userProfile'));
+                    console.log('Saved user:', localStorage.getItem('user'));
+
                     showSuccess('Profile updated successfully!');
                     
-                    // Redirect back to boards after a delay
+                    // Redirect back to boards after a delay with update flag
                     setTimeout(() => {
-                        window.location.href = 'boards.html';
+                        // Use hash instead of query parameter for more reliable detection
+                        window.location.href = 'boards.html#profileUpdated';
                     }, 1500);
                     
                 } catch (error) {

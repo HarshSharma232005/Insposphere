@@ -154,12 +154,9 @@ function setupEventListeners() {function initializeBoardsPage() {
 
     if (settingsNavBtn) {
 
-        settingsNavBtn.onclick = function(e) {        uploadPinBtn.addEventListener('click', (e) => {
-
+        settingsNavBtn.onclick = function(e) {
             e.preventDefault();
-
-            showSettingsView();            e.preventDefault();        console.log('PinterestBoards init() called');                try {
-
+            window.location.href = 'settings.html';
         };
 
     }            uploadPin();

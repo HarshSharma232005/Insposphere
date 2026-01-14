@@ -11,6 +11,20 @@
     <script defer src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
     <script defer src="js/firebase-config.js"></script>
     <script defer src="js/firestore.js"></script>
+    
+    <!-- Theme Application Script -->
+    <script>
+        // Apply theme immediately on page load
+        (function() {
+            const settings = JSON.parse(localStorage.getItem('inspoSphereSettings') || '{}');
+            if (settings.darkMode) {
+                document.body.classList.add('dark-mode');
+            }
+            if (settings.colorScheme) {
+                document.body.classList.add('theme-' + settings.colorScheme);
+            }
+        })();
+    </script>
 </head>
 <body>
     <nav class="navbar">
@@ -87,7 +101,7 @@
                         <button class="profile-nav-item" id="boardsNavBtn" data-view="boards">📋 My Boards</button>
                         <button class="profile-nav-item" id="pinsNavBtn" data-view="pins">📌 My Pins</button>
                         <button class="profile-nav-item" id="likedNavBtn" data-view="liked">❤️ Liked Pins</button>
-                        <button class="profile-nav-item" id="settingsNavBtn" data-view="settings">⚙️ Settings</button>
+                        <button class="profile-nav-item" id="allBoardsNavBtn" onclick="window.location.href='all-boards.html'">🌐 All Boards</button>
                         <button class="profile-nav-item" id="logoutBtn" style="color:#ff6b6b">🚪 Log out</button>
                     </nav>
                 </div>
@@ -162,156 +176,6 @@
                         </div>
                     </div>
 
-                    <!-- Books & Reading Board -->
-                    <div class="pinterest-card" data-category="books">
-                        <div class="card-image">
-                            <img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=300&h=280&fit=crop" alt="Books" loading="lazy">
-                            <div class="card-overlay">
-                                <button class="card-save-btn">Save</button>
-                                <div class="card-overlay-actions">
-                                    <button class="card-action-btn save-btn" title="Save Board">📌</button>
-                                    <button class="card-action-btn share-btn" title="Share">🔗</button>
-                                    <button class="card-action-btn follow-btn" title="Follow">👤</button>
-                                    <button class="card-action-btn more-btn" title="More options">⋯</button>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="card-content">
-                            <h3>Books & Reading</h3>
-                            <p>Book recommendations and reading lists</p>
-                            <div class="card-stats">
-                                <span>67 pins</span>
-                                <span>•</span>
-                                <span>4.2k views</span>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Travel Board -->
-                    <div class="pinterest-card" data-category="travel">
-                        <div class="card-image">
-                            <img src="https://images.unsplash.com/photo-1488646953014-85cb44e25828?w=300&h=320&fit=crop" alt="Travel" loading="lazy">
-                            <div class="card-overlay">
-                                <button class="card-save-btn">Save</button>
-                                <div class="card-overlay-actions">
-                                    <button class="card-action-btn save-btn" title="Save Board">📌</button>
-                                    <button class="card-action-btn share-btn" title="Share">🔗</button>
-                                    <button class="card-action-btn follow-btn" title="Follow">👤</button>
-                                    <button class="card-action-btn more-btn" title="More options">⋯</button>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="card-content">
-                            <h3>Travel Dreams</h3>
-                            <p>Amazing destinations around the world</p>
-                            <div class="card-stats">
-                                <span>89 pins</span>
-                                <span>•</span>
-                                <span>6.7k views</span>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Food & Recipes Board -->
-                    <div class="pinterest-card" data-category="food">
-                        <div class="card-image">
-                            <img src="https://images.unsplash.com/photo-1567620905732-2d1ec7ab7445?w=300&h=240&fit=crop" alt="Food" loading="lazy">
-                            <div class="card-overlay">
-                                <button class="card-save-btn">Save</button>
-                                <div class="card-overlay-actions">
-                                    <button class="card-action-btn save-btn" title="Save Board">📌</button>
-                                    <button class="card-action-btn share-btn" title="Share">🔗</button>
-                                    <button class="card-action-btn follow-btn" title="Follow">👤</button>
-                                    <button class="card-action-btn more-btn" title="More options">⋯</button>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="card-content">
-                            <h3>Food & Recipes</h3>
-                            <p>Delicious meals and cooking inspiration</p>
-                            <div class="card-stats">
-                                <span>156 pins</span>
-                                <span>•</span>
-                                <span>18.2k views</span>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Home Decor Board -->
-                    <div class="pinterest-card" data-category="home">
-                        <div class="card-image">
-                            <img src="https://images.unsplash.com/photo-1586023492125-27b2c045efd7?w=300&h=180&fit=crop" alt="Home Decor" loading="lazy">
-                            <div class="card-overlay">
-                                <button class="card-save-btn">Save</button>
-                                <div class="card-overlay-actions">
-                                    <button class="card-action-btn save-btn" title="Save Board">📌</button>
-                                    <button class="card-action-btn share-btn" title="Share">🔗</button>
-                                    <button class="card-action-btn follow-btn" title="Follow">👤</button>
-                                    <button class="card-action-btn more-btn" title="More options">⋯</button>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="card-content">
-                            <h3>Home Decor</h3>
-                            <p>Interior design and decoration ideas</p>
-                            <div class="card-stats">
-                                <span>93 pins</span>
-                                <span>•</span>
-                                <span>8.9k views</span>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Fashion Board -->
-                    <div class="pinterest-card" data-category="fashion">
-                        <div class="card-image">
-                            <img src="https://images.unsplash.com/photo-1445205170230-053b83016050?w=300&h=360&fit=crop" alt="Fashion" loading="lazy">
-                            <div class="card-overlay">
-                                <button class="card-save-btn">Save</button>
-                                <div class="card-overlay-actions">
-                                    <button class="card-action-btn save-btn" title="Save Board">📌</button>
-                                    <button class="card-action-btn share-btn" title="Share">🔗</button>
-                                    <button class="card-action-btn follow-btn" title="Follow">👤</button>
-                                    <button class="card-action-btn more-btn" title="More options">⋯</button>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="card-content">
-                            <h3>Fashion Style</h3>
-                            <p>Style inspiration and outfit ideas</p>
-                            <div class="card-stats">
-                                <span>78 pins</span>
-                                <span>•</span>
-                                <span>5.3k views</span>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Fitness Board -->
-                    <div class="pinterest-card" data-category="fitness">
-                        <div class="card-image">
-                            <img src="https://images.unsplash.com/photo-1571019613454-1cb2f99b2d8b?w=300&h=200&fit=crop" alt="Fitness" loading="lazy">
-                            <div class="card-overlay">
-                                <button class="card-save-btn">Save</button>
-                                <div class="card-overlay-actions">
-                                    <button class="card-action-btn save-btn" title="Save Board">📌</button>
-                                    <button class="card-action-btn share-btn" title="Share">🔗</button>
-                                    <button class="card-action-btn follow-btn" title="Follow">👤</button>
-                                    <button class="card-action-btn more-btn" title="More options">⋯</button>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="card-content">
-                            <h3>Fitness & Health</h3>
-                            <p>Workout routines and wellness tips</p>
-                            <div class="card-stats">
-                                <span>62 pins</span>
-                                <span>•</span>
-                                <span>4.1k views</span>
-                            </div>
-                        </div>
-                    </div>
-                </div>
             </main>
         </div>
     </main>
@@ -324,8 +188,10 @@
         // Central application state - single source of truth
         const appState = {
             currentUser: null,
-            boards: [],
+            boards: [], // All boards (public + user's)
+            userBoards: [], // Only user's own boards
             pins: [],
+            userPins: [], // Only user's own pins
             likedPins: [],
             followers: [],
             following: [],
@@ -335,9 +201,77 @@
             loginId: 'user123' // Simulate login ID
         };
 
+        // Check if returning from profile edit (declare globally)
+        const urlParams = new URLSearchParams(window.location.search);
+        const profileUpdated = urlParams.get('profileUpdated') || window.location.hash === '#profileUpdated';
+        
+        // Debug logging
+        console.log('URL params:', window.location.search);
+        console.log('Profile updated flag:', profileUpdated);
+        console.log('Current localStorage user:', localStorage.getItem('user'));
+        console.log('Current localStorage userProfile:', localStorage.getItem('userProfile'));
+        
+        // Add manual refresh function for debugging
+        window.forceProfileRefresh = function() {
+            console.log('Forcing profile refresh...');
+            fetchUserProfile().then(() => {
+                renderProfilePane();
+                showToast('Profile refreshed manually!', 'success');
+            });
+        };
+
+        // Test function to save dummy data
+        window.testProfileSave = function() {
+            const testData = {
+                name: 'Test User Updated',
+                username: 'testuserupdated',
+                bio: 'This is a test update at ' + new Date().toLocaleTimeString(),
+                email: 'test@updated.com'
+            };
+            console.log('Saving test profile data:', testData);
+            localStorage.setItem('userProfile', JSON.stringify(testData));
+            localStorage.setItem('user', JSON.stringify(testData));
+            localStorage.setItem('profileUpdated', Date.now().toString());
+            
+            setTimeout(() => {
+                window.forceProfileRefresh();
+            }, 100);
+        };
+
         // Main application initialization
         document.addEventListener('DOMContentLoaded', function() {
             console.log('DOM loaded - Initializing InspoSphere application...');
+            if (profileUpdated) {
+                // Clear the URL parameter and hash
+                window.history.replaceState({}, document.title, window.location.pathname);
+                console.log('Profile was updated, will refresh profile data');
+            }
+
+            // Listen for storage changes (profile updates)
+            window.addEventListener('storage', function(e) {
+                if (e.key === 'profileUpdated' || e.key === 'userProfile' || e.key === 'user') {
+                    console.log('Profile data changed in localStorage, refreshing...');
+                    setTimeout(() => {
+                        fetchUserProfile().then(() => {
+                            renderProfilePane();
+                            showToast('Profile updated!', 'success');
+                        });
+                    }, 100);
+                }
+            });
+
+            // Also check for recent profile updates (within last 10 seconds)
+            const profileUpdatedTime = localStorage.getItem('profileUpdated');
+            const pageLoadTime = Date.now();
+            if (profileUpdatedTime && (pageLoadTime - parseInt(profileUpdatedTime)) < 10000) {
+                console.log('Recent profile update detected, refreshing...');
+                setTimeout(() => {
+                    fetchUserProfile().then(() => {
+                        renderProfilePane();
+                        showToast('Profile was recently updated!', 'success');
+                    });
+                }, 200);
+            }
             
             // Initialize sidebar state first
             initializeSidebarState();
@@ -353,13 +287,59 @@
                 .then(() => {
                     // Once data is loaded, render the entire application
                     appState.isLoading = false;
+                    
+                    // Auto-cleanup any orphaned boards on startup
+                    try {
+                        const localBoards = JSON.parse(localStorage.getItem('inspo:localBoards') || '[]');
+                        if (localBoards.length > 0) {
+                            console.log(`Found ${localBoards.length} local boards, checking for orphans...`);
+                            setTimeout(() => {
+                                // Run silent cleanup (no toast notification)
+                                const validBoards = localBoards.filter(board => board && board.title && board.title.trim() && board.id);
+                                if (validBoards.length !== localBoards.length) {
+                                    localStorage.setItem('inspo:localBoards', JSON.stringify(validBoards));
+                                    console.log(`Auto-cleaned ${localBoards.length - validBoards.length} orphaned boards`);
+                                }
+                            }, 1000);
+                        }
+                    } catch (e) {
+                        console.warn('Auto-cleanup failed:', e);
+                    }
+                    
                     render();
                     setupEventListeners();
                     
-                    // Show welcome message
-                    setTimeout(() => {
-                        showToast('Welcome to InspoSphere!', 'success');
-                    }, 500);
+                    // If returning from profile edit, force refresh profile
+                    if (profileUpdated) {
+                        console.log('Refreshing profile after edit...');
+                        // Try multiple times to ensure data is updated
+                        let refreshAttempts = 0;
+                        const maxAttempts = 5;
+                        
+                        const refreshProfile = () => {
+                            refreshAttempts++;
+                            console.log(`Profile refresh attempt ${refreshAttempts}`);
+                            
+                            fetchUserProfile().then(() => {
+                                renderProfilePane();
+                                if (refreshAttempts === 1) {
+                                    showToast('Profile updated successfully!', 'success');
+                                }
+                            });
+                            
+                            // Try again after a delay if we haven't reached max attempts
+                            if (refreshAttempts < maxAttempts) {
+                                setTimeout(refreshProfile, 500);
+                            }
+                        };
+                        
+                        setTimeout(refreshProfile, 100);
+                    } else {
+                        // Show welcome message
+                        setTimeout(() => {
+                            showToast('Welcome to InspoSphere!', 'success');
+                        }, 500);
+                    }
                 })
                 .catch(error => {
                     console.error('Failed to initialize application:', error);
@@ -390,24 +370,65 @@
         }
 
         // Simulate fetching user profile
+        // Merge helper: apply locally saved profile fields over a base user object
+        function applyLocalProfileOverrides(baseUser) {
+            try {
+                const storedProfile = localStorage.getItem('userProfile');
+                if (!storedProfile) return baseUser;
+                const lp = JSON.parse(storedProfile);
+                // Only override known, user-editable fields
+                const overrides = {};
+                if (lp.name) overrides.name = lp.name;
+                if (lp.username) overrides.username = lp.username;
+                if (lp.bio || lp.bio === '') overrides.bio = lp.bio;
+                if (lp.email) overrides.email = lp.email;
+                if (lp.location || lp.location === '') overrides.location = lp.location;
+                if (lp.website || lp.website === '') overrides.website = lp.website;
+                // Avatar preference: profilePicture or avatar
+                if (lp.profilePicture) overrides.avatar = lp.profilePicture;
+                if (lp.avatar) overrides.avatar = lp.avatar;
+                return { ...baseUser, ...overrides };
+            } catch (e) {
+                console.warn('Failed to apply local profile overrides:', e);
+                return baseUser;
+            }
+        }
+
         async function fetchUserProfile() {
             const token = localStorage.getItem('token') || localStorage.getItem('authToken');
             const storedUser = localStorage.getItem('user');
+            const storedProfile = localStorage.getItem('userProfile');
+
+            console.log('fetchUserProfile - storedUser:', storedUser);
+            console.log('fetchUserProfile - storedProfile:', storedProfile);
+
+            // Check for both user and userProfile data, prioritize userProfile
+            const userData = storedProfile ? JSON.parse(storedProfile) : (storedUser ? JSON.parse(storedUser) : null);
+
+            console.log('fetchUserProfile - parsed userData:', userData);
 
             // Immediately reflect stored user if present for snappy UI
-            if (storedUser) {
+            if (userData) {
                 try {
-                    const u = JSON.parse(storedUser);
-                    appState.currentUser = {
-                        id: u.id || u._id || appState.loginId,
-                        name: u.name || 'User',
-                        username: u.username || (u.email ? u.email.split('@')[0] : 'user'),
-                        bio: u.bio || 'Welcome to InspoSphere',
-                        avatar: u.avatar || 'https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=150&h=150&fit=crop&crop=face',
-                        followersCount: Array.isArray(u.followers) ? u.followers.length : (u.followersCount || 0),
-                        followingCount: Array.isArray(u.following) ? u.following.length : (u.followingCount || 0)
+                    const newUserState = {
+                        id: userData.id || userData._id || appState.loginId,
+                        name: userData.name || 'User',
+                        username: userData.username || (userData.email ? userData.email.split('@')[0] : 'user'),
+                        bio: userData.bio || 'Welcome to InspoSphere',
+                        avatar: userData.avatar || userData.profilePicture || 'https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=150&h=150&fit=crop&crop=face',
+                        email: userData.email || '',
+                        location: userData.location || '',
+                        website: userData.website || '',
+                        followersCount: Array.isArray(userData.followers) ? userData.followers.length : (userData.followersCount || 0),
+                        followingCount: Array.isArray(userData.following) ? userData.following.length : (userData.followingCount || 0)
                     };
-                } catch {}
+                    // Ensure any locally saved fields win
+                    const mergedImmediate = applyLocalProfileOverrides(newUserState);
+                    console.log('fetchUserProfile - setting currentUser to (immediate/local):', mergedImmediate);
+                    appState.currentUser = mergedImmediate;
+                } catch (e) {
+                    console.warn('Error parsing user data:', e);
+                }
             }
 
             if (!token) {
@@ -433,18 +454,21 @@
                 
                 if (response.ok) {
                     const userData = await response.json();
-                    appState.currentUser = {
+                    let serverUser = {
                         ...userData,
                         followersCount: userData.followers?.length || 0,
                         followingCount: userData.following?.length || 0
                     };
+                    // Prefer local overrides over server for editable fields
+                    serverUser = applyLocalProfileOverrides(serverUser);
+                    appState.currentUser = serverUser;
                 } else {
                     throw new Error('Failed to fetch profile');
                 }
             } catch (error) {
                 console.warn('Using fallback user data:', error);
                 if (!appState.currentUser) {
-                    appState.currentUser = {
+                    let fallback = {
                         id: appState.loginId,
                         name: 'InspoSphere User',
                         username: 'user',
@@ -453,6 +477,8 @@
                         followersCount: 0,
                         followingCount: 0
                     };
+                    fallback = applyLocalProfileOverrides(fallback);
+                    appState.currentUser = fallback;
                 }
             }
         }
@@ -531,76 +557,73 @@
         async function fetchUserBoards() {
             const token = localStorage.getItem('token') || localStorage.getItem('authToken');
             
+            if (!token) {
+                console.warn('No authentication token found');
+                appState.userBoards = [];
+                appState.boards = [];
+                return;
+            }
+            
             try {
-                if (token) {
-                    const response = await fetch('http://localhost:3002/api/boards', {
-                        headers: { 'Authorization': `Bearer ${token}` }
-                    });
+                console.log('Fetching user boards with token:', token.substring(0, 20) + '...');
+                const response = await fetch('http://localhost:3002/api/boards', {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                
+                if (response.ok) {
+                    const data = await response.json();
+                    console.log('Fetched boards data:', data);
+                    // Normalize server boards ensuring a stable id property
+                    const rawBoards = data.boards || [];
+                    const normalizedBoards = rawBoards.map(normalizeBoard);
                     
-                    if (response.ok) {
-                        const data = await response.json();
-                        // Normalize server boards ensuring a stable id property
-                        const rawBoards = data.boards || [];
-                        appState.boards = rawBoards.map(normalizeBoard);
-                        // Merge any locally saved boards (fallbacks) so they appear in the feed and count
-                        try {
-                            const localBoards = JSON.parse(localStorage.getItem('inspo:localBoards') || '[]');
-                            (localBoards || []).forEach(lb => {
-                                const existing = appState.boards.find(b => b.id === lb.id);
-                                if (!existing) {
-                                    const normalizedLocal = normalizeBoard(Object.assign({}, lb, { _local: true, owner: lb.owner || { _id: appState.currentUser?.id || appState.currentUser?._id } }));
-                                    appState.boards.unshift(normalizedLocal);
-                                }
-                            });
-                        } catch (e) {
-                            console.warn('Failed to merge local boards:', e);
-                        }
-                        return;
+                    // Store user's own boards separately
+                    appState.userBoards = normalizedBoards;
+                    
+                    // Also add to all boards (for public view)
+                    appState.boards = [...normalizedBoards];
+                    
+                    console.log('Updated appState with', normalizedBoards.length, 'boards');
+                    
+                    // Merge any locally saved boards (fallbacks) so they appear in the feed and count
+                    try {
+                        const localBoards = JSON.parse(localStorage.getItem('inspo:localBoards') || '[]');
+                        (localBoards || []).forEach(lb => {
+                            const existing = appState.boards.find(b => b.id === lb.id);
+                            if (!existing) {
+                                const normalizedLocal = normalizeBoard(Object.assign({}, lb, { _local: true, owner: lb.owner || { _id: appState.currentUser?.id || appState.currentUser?._id } }));
+                                appState.boards.unshift(normalizedLocal);
+                                appState.userBoards.unshift(normalizedLocal);
+                            }
+                        });
+                    } catch (e) {
+                        console.warn('Failed to merge local boards:', e);
                     }
+                    
+                    // Update the counter display
+                    renderProfilePane();
+                    return;
                 }
                 
-                // Fallback sample data (static seed)
-                const seedPins = [
-                    { id: 'p1', title: 'Golden hour in Alps', description: 'Stunning mountain light', imageUrl: 'https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=600&fit=crop', tags: ['landscape','mountains'] },
-                    { id: 'p2', title: 'Modern geometry', description: 'Architecture vibes', imageUrl: 'https://images.unsplash.com/photo-1493146486829-05bf617b6cf8?w=600&fit=crop', tags: ['architecture'] },
-                    { id: 'p3', title: 'Tropical beach', description: 'Crystal waters', imageUrl: 'https://images.unsplash.com/photo-1544551763-46a013bb70d5?w=600&fit=crop', tags: ['travel'] },
-                    { id: 'p4', title: 'Pasta night', description: 'Creamy goodness', imageUrl: 'https://images.unsplash.com/photo-1523986371872-9d3ba2e2f642?w=600&fit=crop', tags: ['food'] },
-                    { id: 'p5', title: 'Minimal interior', description: 'Calm space', imageUrl: 'https://images.unsplash.com/photo-1586023492125-27b2c045efd7?w=600&fit=crop', tags: ['interior'] }
-                ];
-                appState.boards = [
-                    {
-                        id: 'b1',
-                        title: 'Photography Collection',
-                        description: 'Beautiful shots and camera techniques',
-                        coverImage: seedPins[0].imageUrl,
-                        pins: [seedPins[0], seedPins[1], seedPins[2]],
-                        views: 3200,
-                        isPrivate: false
-                    },
-                    {
-                        id: 'b2',
-                        title: 'Travel Dreams',
-                        description: 'Places to visit and adventure inspiration',
-                        coverImage: seedPins[2].imageUrl,
-                        pins: [seedPins[2], seedPins[0]],
-                        views: 5300,
-                        isPrivate: false
-                    },
-                    {
-                        id: 'b3',
-                        title: 'Recipe Collection',
-                        description: 'Delicious meals and cooking tips',
-                        coverImage: seedPins[3].imageUrl,
-                        pins: [seedPins[3]],
-                        views: 7800,
-                        isPrivate: false
-                    }
-                ];
-                // Also seed pins feed
-                appState.pins = seedPins;
+                console.error('Failed to fetch boards, status:', response.status);
             } catch (error) {
                 console.error('Error fetching boards:', error);
-                appState.boards = [];
+            }
+            
+            // Fallback: no user boards if no token or error
+            appState.userBoards = [];
+            appState.boards = [];
+            appState.pins = [];
+        }
+
+        // Helper function to save user boards to localStorage
+        function saveUserBoardsToLocal() {
+            try {
+                if (appState.userBoards && appState.userBoards.length > 0) {
+                    localStorage.setItem('inspo:localBoards', JSON.stringify(appState.userBoards));
+                }
+            } catch (e) {
+                console.warn('Failed to save boards to localStorage:', e);
             }
         }
 
@@ -635,40 +658,19 @@
                     
                     if (response.ok) {
                         const data = await response.json();
-                        appState.pins = data.pins || [];
+                        const userPinsData = data.pins || [];
+                        appState.userPins = userPinsData;
+                        appState.pins = [...userPinsData]; // Also add to all pins
                         return;
                     }
                 }
                 
-                // Fallback sample data
-                appState.pins = [
-                    {
-                        id: '1',
-                        title: 'Stunning Mountain Landscape',
-                        description: 'Captured during golden hour in the Alps',
-                        imageUrl: 'https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=300&h=400&fit=crop',
-                        tags: ['landscape', 'photography', 'mountains'],
-                        boardId: '1'
-                    },
-                    {
-                        id: '2',
-                        title: 'Modern Architecture',
-                        description: 'Clean lines and geometric perfection',
-                        imageUrl: 'https://images.unsplash.com/photo-1493146486829-05bf617b6cf8?w=300&h=400&fit=crop',
-                        tags: ['architecture', 'design', 'modern'],
-                        boardId: '1'
-                    },
-                    {
-                        id: '3',
-                        title: 'Tropical Paradise',
-                        description: 'Crystal clear waters and white sand beaches',
-                        imageUrl: 'https://images.unsplash.com/photo-1544551763-46a013bb70d5?w=300&h=400&fit=crop',
-                        tags: ['travel', 'beach', 'tropical'],
-                        boardId: '2'
-                    }
-                ];
+                // Fallback: no pins if no token or error
+                appState.userPins = [];
+                appState.pins = [];
             } catch (error) {
                 console.error('Error fetching pins:', error);
+                appState.userPins = [];
                 appState.pins = [];
             }
         }
@@ -770,13 +772,22 @@
 
         // Render profile pane
         function renderProfilePane() {
+            console.log('Rendering profile pane with user:', appState.currentUser);
             const profileDisplay = document.getElementById('profileDisplay');
-            if (!profileDisplay || !appState.currentUser) return;
+            if (!profileDisplay || !appState.currentUser) {
+                console.log('No profile display element or current user');
+                return;
+            }
             
+            const avatarUrl = appState.currentUser.avatar || appState.currentUser.profilePicture || '';
+            const avatarHTML = avatarUrl
+                ? `<div class="profile-avatar-large" id="profileAvatarDisplay"><img src="${avatarUrl}" alt="${appState.currentUser.name}" /></div>`
+                : `<div class="profile-avatar-large" id="profileAvatarDisplay">${(appState.currentUser.name || 'U').charAt(0).toUpperCase()}</div>`;
+
             if (appState.isEditing) {
                 profileDisplay.innerHTML = `
                     <div class="profile-edit-mode">
-                        <div class="profile-avatar-large">${appState.currentUser.name.charAt(0).toUpperCase()}</div>
+                        ${avatarHTML}
                         <input type="text" id="editName" value="${appState.currentUser.name}" class="edit-input">
                         <input type="text" id="editUsername" value="${appState.currentUser.username}" class="edit-input" placeholder="@username">
                         <textarea id="editBio" class="edit-textarea" placeholder="Tell everyone about yourself">${appState.currentUser.bio}</textarea>
@@ -788,18 +799,18 @@
                 `;
             } else {
                 profileDisplay.innerHTML = `
-                    <div class="profile-avatar-large">${appState.currentUser.name.charAt(0).toUpperCase()}</div>
+                    ${avatarHTML}
                     <h2 class="profile-name-display">${appState.currentUser.name}</h2>
                     <p class="profile-username-display">@${appState.currentUser.username}</p>
                     <p class="profile-bio-display">${appState.currentUser.bio}</p>
                     
                     <div class="pinterest-stats">
                         <div class="pinterest-stat-item">
-                            <div class="stat-number">${appState.boards.length}</div>
+                            <div class="stat-number">${appState.userBoards ? appState.userBoards.length : 0}</div>
                             <div class="stat-label">boards</div>
                         </div>
                         <div class="pinterest-stat-item">
-                            <div class="stat-number">${appState.pins.length}</div>
+                            <div class="stat-number">${appState.userPins ? appState.userPins.length : 0}</div>
                             <div class="stat-label">pins</div>
                         </div>
                         <div class="pinterest-stat-item">
@@ -837,9 +848,6 @@
                     break;
                 case 'activity':
                     renderActivityView(container);
-                    break;
-                case 'settings':
-                    renderSettingsView(container);
                     break;
                 default:
                     renderBoardsView(container);
@@ -884,11 +892,6 @@
                     buttonText: 'View all',
                     buttonAction: 'showToast("All caught up!", "info")'
                 },
-                'settings': {
-                    title: 'Settings',
-                    buttonText: 'Save all',
-                    buttonAction: 'saveAllSettings()'
-                }
             };
             
             const config = viewConfig[appState.activeView] || viewConfig.boards;
@@ -904,11 +907,26 @@
 
         // Render boards view
         function renderBoardsView(container) {
-            if (appState.boards.length === 0) {
+            // Determine which boards to show based on current view
+            let boardsToShow = [];
+            
+            if (appState.activeView === 'boards') {
+                // "My Boards" view - show only user's boards
+                boardsToShow = appState.userBoards || [];
+            } else {
+                // All boards view (public boards)
+                boardsToShow = appState.boards || [];
+            }
+            
+            if (boardsToShow.length === 0) {
+                const emptyMessage = appState.activeView === 'boards' 
+                    ? 'Nothing to show...yet! Boards you create will live here.'
+                    : 'No boards available.';
+                    
                 container.innerHTML = `
                     <div class="pinterest-empty-state">
                         <div class="empty-icon">📋</div>
-                        <h3>Nothing to show...yet! Boards you create will live here.</h3>
+                        <h3>${emptyMessage}</h3>
                         <button onclick="openCreateBoardModal()" class="pinterest-cta-btn">Create board</button>
                     </div>
                 `;
@@ -916,7 +934,27 @@
             }
             
             container.innerHTML = '';
-            appState.boards.forEach(board => {
+            
+            // Add bulk delete button for user's boards view
+            if (appState.activeView === 'boards' && boardsToShow.length > 0) {
+                const bulkDeleteDiv = document.createElement('div');
+                bulkDeleteDiv.className = 'bulk-actions';
+                bulkDeleteDiv.style.cssText = 'margin-bottom: 20px; text-align: right; display: flex; gap: 10px; justify-content: flex-end;';
+                bulkDeleteDiv.innerHTML = `
+                    <button onclick="cleanupOrphanedBoards()" class="btn btn-secondary" style="background-color: #ffa500; color: white; font-size: 14px;">
+                        🧹 Cleanup Orphaned
+                    </button>
+                    <button onclick="clearAllBoards()" class="btn btn-secondary" style="background-color: #dc3545; color: white; font-size: 14px;">
+                        🗑️ Clear All Boards
+                    </button>
+                    <button onclick="deleteAllUserBoards()" class="btn btn-secondary" style="background-color: #ff6b6b; color: white; font-size: 14px;">
+                        🗑️ Delete All My Boards (${boardsToShow.length})
+                    </button>
+                `;
+                container.appendChild(bulkDeleteDiv);
+            }
+            
+            boardsToShow.forEach(board => {
                 const boardElement = createBoardElement(board);
                 container.appendChild(boardElement);
             });
@@ -924,7 +962,10 @@
 
         // Render pins view
         function renderPinsView(container) {
-            if (appState.pins.length === 0) {
+            // Show only user's own pins in "My Pins" view
+            const pinsToShow = appState.userPins || [];
+            
+            if (pinsToShow.length === 0) {
                 container.innerHTML = `
                     <div class="pinterest-empty-state">
                         <div class="empty-icon">📌</div>
@@ -936,7 +977,7 @@
             }
             
             container.innerHTML = '';
-            appState.pins.forEach(pin => {
+            pinsToShow.forEach(pin => {
                 const pinElement = createPinElement(pin);
                 container.appendChild(pinElement);
             });
@@ -1014,35 +1055,427 @@
         function renderSettingsView(container) {
             container.innerHTML = `
                 <div class="settings-view">
-                    <h3>⚙️ Settings</h3>
-                    <div class="settings-section">
-                        <h4>Account Settings</h4>
-                        <div class="setting-item">
-                            <label>Email Notifications</label>
-                            <input type="checkbox" checked onchange="updateSetting('emailNotifications', this.checked)">
+                    <div class="settings-header">
+                        <h3>⚙️ Settings</h3>
+                        <p>Customize your InspoSphere experience</p>
+                    </div>
+                    
+                    <div class="settings-tabs">
+                        <button class="settings-tab active" onclick="showSettingsTab('account')">👤 Account</button>
+                        <button class="settings-tab" onclick="showSettingsTab('privacy')">🔒 Privacy</button>
+                        <button class="settings-tab" onclick="showSettingsTab('display')">🎨 Display</button>
+                        <button class="settings-tab" onclick="showSettingsTab('notifications')">🔔 Notifications</button>
+                    </div>
+
+                    <div class="settings-content">
+                        <!-- Account Settings Tab -->
+                        <div id="account-settings" class="settings-tab-content active">
+                            <div class="settings-section">
+                                <h4>Profile Information</h4>
+                                <div class="setting-item">
+                                    <label for="display-name">Display Name</label>
+                                    <input type="text" id="display-name" value="${appState.currentUser?.name || ''}" onchange="updateSetting('displayName', this.value)">
+                                </div>
+                                <div class="setting-item">
+                                    <label for="username">Username</label>
+                                    <input type="text" id="username" value="${appState.currentUser?.username || ''}" onchange="updateSetting('username', this.value)">
+                                </div>
+                                <div class="setting-item">
+                                    <label for="bio">Bio</label>
+                                    <textarea id="bio" rows="3" onchange="updateSetting('bio', this.value)">${appState.currentUser?.bio || ''}</textarea>
+                                </div>
+                                <div class="setting-item">
+                                    <label for="location">Location</label>
+                                    <input type="text" id="location" value="${appState.currentUser?.location || ''}" onchange="updateSetting('location', this.value)">
+                                </div>
+                            </div>
+                            
+                            <div class="settings-section">
+                                <h4>Account Security</h4>
+                                <div class="setting-item">
+                                    <button class="btn btn-secondary" onclick="changePassword()">Change Password</button>
+                                </div>
+                                <div class="setting-item">
+                                    <button class="btn btn-danger" onclick="deleteAccount()">Delete Account</button>
+                                </div>
+                            </div>
                         </div>
-                        <div class="setting-item">
-                            <label>Privacy Settings</label>
-                            <select onchange="updateSetting('privacy', this.value)">
-                                <option>Public</option>
-                                <option>Private</option>
-                            </select>
+
+                        <!-- Privacy Settings Tab -->
+                        <div id="privacy-settings" class="settings-tab-content">
+                            <div class="settings-section">
+                                <h4>Profile Visibility</h4>
+                                <div class="setting-item">
+                                    <label>Profile Visibility</label>
+                                    <div class="radio-group">
+                                        <label class="radio-label">
+                                            <input type="radio" name="profileVisibility" value="public" checked onchange="updateSetting('profileVisibility', this.value)">
+                                            <span>Public - Anyone can see your profile</span>
+                                        </label>
+                                        <label class="radio-label">
+                                            <input type="radio" name="profileVisibility" value="private" onchange="updateSetting('profileVisibility', this.value)">
+                                            <span>Private - Only you can see your profile</span>
+                                        </label>
+                                    </div>
+                                </div>
+                                <div class="setting-item">
+                                    <label class="checkbox-label">
+                                        <input type="checkbox" checked onchange="updateSetting('showEmail', this.checked)">
+                                        <span>Show email address on profile</span>
+                                    </label>
+                                </div>
+                            </div>
+                            
+                            <div class="settings-section">
+                                <h4>Board Privacy</h4>
+                                <div class="setting-item">
+                                    <label class="checkbox-label">
+                                        <input type="checkbox" onchange="updateSetting('defaultPrivateBoards', this.checked)">
+                                        <span>Make new boards private by default</span>
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Display Settings Tab -->
+                        <div id="display-settings" class="settings-tab-content">
+                            <div class="settings-section">
+                                <h4>Appearance</h4>
+                                <div class="setting-item">
+                                    <label for="theme-select">Theme</label>
+                                    <select id="theme-select" onchange="updateSetting('theme', this.value)">
+                                        <option value="light">🌞 Light</option>
+                                        <option value="dark">🌙 Dark</option>
+                                        <option value="auto">🔄 Auto (System)</option>
+                                    </select>
+                                </div>
+                                <div class="setting-item">
+                                    <label for="layout-select">Default Layout</label>
+                                    <select id="layout-select" onchange="updateSetting('defaultLayout', this.value)">
+                                        <option value="masonry">📌 Masonry</option>
+                                        <option value="grid">⚏ Grid</option>
+                                        <option value="list">☰ List</option>
+                                    </select>
+                                </div>
+                                <div class="setting-item">
+                                    <label for="cards-per-row">Cards per row</label>
+                                    <input type="range" id="cards-per-row" min="2" max="6" value="3" onchange="updateSetting('cardsPerRow', this.value)">
+                                    <span class="range-value">3</span>
+                                </div>
+                            </div>
+                            
+                            <div class="settings-section">
+                                <h4>Accessibility</h4>
+                                <div class="setting-item">
+                                    <label class="checkbox-label">
+                                        <input type="checkbox" onchange="updateSetting('reducedMotion', this.checked)">
+                                        <span>Reduce animations</span>
+                                    </label>
+                                </div>
+                                <div class="setting-item">
+                                    <label class="checkbox-label">
+                                        <input type="checkbox" onchange="updateSetting('highContrast', this.checked)">
+                                        <span>High contrast mode</span>
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Notifications Settings Tab -->
+                        <div id="notifications-settings" class="settings-tab-content">
+                            <div class="settings-section">
+                                <h4>Email Notifications</h4>
+                                <div class="setting-item">
+                                    <label class="checkbox-label">
+                                        <input type="checkbox" checked onchange="updateSetting('emailNotifications', this.checked)">
+                                        <span>Enable email notifications</span>
+                                    </label>
+                                </div>
+                                <div class="setting-item">
+                                    <label class="checkbox-label">
+                                        <input type="checkbox" checked onchange="updateSetting('newFollowers', this.checked)">
+                                        <span>New followers</span>
+                                    </label>
+                                </div>
+                                <div class="setting-item">
+                                    <label class="checkbox-label">
+                                        <input type="checkbox" onchange="updateSetting('boardLikes', this.checked)">
+                                        <span>Board likes and comments</span>
+                                    </label>
+                                </div>
+                            </div>
+                            
+                            <div class="settings-section">
+                                <h4>Push Notifications</h4>
+                                <div class="setting-item">
+                                    <label class="checkbox-label">
+                                        <input type="checkbox" onchange="updateSetting('pushNotifications', this.checked)">
+                                        <span>Enable push notifications</span>
+                                    </label>
+                                </div>
+                            </div>
                         </div>
                     </div>
-                    <div class="settings-section">
-                        <h4>Display Settings</h4>
-                        <div class="setting-item">
-                            <label>Theme</label>
-                            <select onchange="updateSetting('theme', this.value)">
-                                <option>Light</option>
-                                <option>Dark</option>
-                                <option>Auto</option>
-                            </select>
-                        </div>
+                    
+                    <div class="settings-footer">
+                        <button class="btn btn-primary" onclick="saveAllSettings()">💾 Save All Settings</button>
+                        <button class="btn btn-secondary" onclick="resetSettings()">🔄 Reset to Defaults</button>
                     </div>
-                    <button class="btn btn-primary" onclick="saveAllSettings()">Save All Settings</button>
                 </div>
             `;
+            
+            // Initialize settings after rendering
+            setTimeout(() => {
+                // Load saved settings
+                loadSettings();
+                
+                // Show the first tab by default
+                showSettingsTab('account');
+            }, 100);
+        }
+
+        // Settings Tab Functions
+        function showSettingsTab(tabId) {
+            // Hide all tab contents
+            const allTabContents = document.querySelectorAll('.settings-tab-content');
+            allTabContents.forEach(content => {
+                content.style.display = 'none';
+            });
+
+            // Remove active class from all tabs
+            const allTabs = document.querySelectorAll('.settings-tab');
+            allTabs.forEach(tab => {
+                tab.classList.remove('active');
+            });
+
+            // Show selected tab content
+            const selectedContent = document.getElementById(tabId + '-settings');
+            if (selectedContent) {
+                selectedContent.style.display = 'block';
+            }
+
+            // Add active class to selected tab
+            const selectedTab = document.querySelector(`[onclick="showSettingsTab('${tabId}')"]`);
+            if (selectedTab) {
+                selectedTab.classList.add('active');
+            }
+        }
+
+        // Change Password Function
+        function changePassword() {
+            const currentPassword = document.getElementById('currentPassword')?.value;
+            const newPassword = document.getElementById('newPassword')?.value;
+            const confirmPassword = document.getElementById('confirmPassword')?.value;
+
+            if (!currentPassword || !newPassword || !confirmPassword) {
+                showToast('Please fill in all password fields', 'error');
+                return;
+            }
+
+            if (newPassword !== confirmPassword) {
+                showToast('New passwords do not match', 'error');
+                return;
+            }
+
+            if (newPassword.length < 6) {
+                showToast('Password must be at least 6 characters long', 'error');
+                return;
+            }
+
+            // Here you would typically make an API call to change the password
+            // For now, we'll just show a success message
+            showToast('Password changed successfully!', 'success');
+            
+            // Clear password fields
+            document.getElementById('currentPassword').value = '';
+            document.getElementById('newPassword').value = '';
+            document.getElementById('confirmPassword').value = '';
+        }
+
+        // Delete Account Function
+        function deleteAccount() {
+            const confirmed = confirm('Are you sure you want to delete your account? This action cannot be undone.');
+            
+            if (confirmed) {
+                const finalConfirm = prompt('Type "DELETE" to confirm account deletion:');
+                
+                if (finalConfirm === 'DELETE') {
+                    // Here you would typically make an API call to delete the account
+                    // For now, we'll just show a message and redirect
+                    showToast('Account deletion initiated. You will be logged out shortly.', 'success');
+                    
+                    setTimeout(() => {
+                        // Redirect to login page or home page
+                        window.location.href = 'login.html';
+                    }, 3000);
+                } else {
+                    showToast('Account deletion cancelled', 'info');
+                }
+            }
+        }
+
+        // Reset Settings Function
+        function resetSettings() {
+            const confirmed = confirm('Are you sure you want to reset all settings to default values?');
+            
+            if (confirmed) {
+                // Reset all form elements to default values
+                const settingsContainer = document.querySelector('.settings-panel');
+                
+                // Reset all checkboxes to default state
+                const checkboxes = settingsContainer.querySelectorAll('input[type="checkbox"]');
+                checkboxes.forEach(checkbox => {
+                    // Set default values based on the setting type
+                    if (checkbox.closest('.setting-item').textContent.includes('Enable') || 
+                        checkbox.closest('.setting-item').textContent.includes('Public') ||
+                        checkbox.closest('.setting-item').textContent.includes('email notifications')) {
+                        checkbox.checked = true;
+                    } else {
+                        checkbox.checked = false;
+                    }
+                });
+
+                // Reset all select elements to first option
+                const selects = settingsContainer.querySelectorAll('select');
+                selects.forEach(select => {
+                    select.selectedIndex = 0;
+                });
+
+                // Reset all input fields (except passwords)
+                const inputs = settingsContainer.querySelectorAll('input[type="text"], input[type="email"], textarea');
+                inputs.forEach(input => {
+                    if (!input.type.includes('password')) {
+                        input.value = '';
+                    }
+                });
+
+                showToast('Settings reset to default values', 'success');
+            }
+        }
+
+        // Update Setting Function
+        function updateSetting(settingName, value) {
+            // Store the setting in localStorage for persistence
+            const settings = JSON.parse(localStorage.getItem('userSettings') || '{}');
+            settings[settingName] = value;
+            localStorage.setItem('userSettings', JSON.stringify(settings));
+            
+            console.log(`Setting updated: ${settingName} = ${value}`);
+        }
+
+        // Save All Settings Function
+        function saveAllSettings() {
+            const settingsContainer = document.querySelector('.settings-panel');
+            const settings = {};
+
+            // Collect all checkbox values
+            const checkboxes = settingsContainer.querySelectorAll('input[type="checkbox"]');
+            checkboxes.forEach(checkbox => {
+                const settingName = checkbox.getAttribute('onchange')?.match(/updateSetting\('([^']+)'/)?.[1];
+                if (settingName) {
+                    settings[settingName] = checkbox.checked;
+                }
+            });
+
+            // Collect all select values
+            const selects = settingsContainer.querySelectorAll('select');
+            selects.forEach(select => {
+                if (select.id) {
+                    settings[select.id] = select.value;
+                }
+            });
+
+            // Collect all input values (except passwords)
+            const inputs = settingsContainer.querySelectorAll('input[type="text"], input[type="email"], textarea');
+            inputs.forEach(input => {
+                if (input.id && !input.type.includes('password')) {
+                    settings[input.id] = input.value;
+                }
+            });
+
+            // Save to localStorage
+            localStorage.setItem('userSettings', JSON.stringify(settings));
+            
+            // Here you would typically make an API call to save settings to the server
+            showToast('All settings saved successfully!', 'success');
+        }
+
+        // Load Settings Function
+        function loadSettings() {
+            const settings = JSON.parse(localStorage.getItem('userSettings') || '{}');
+            
+            // Apply loaded settings to form elements
+            Object.keys(settings).forEach(settingName => {
+                const value = settings[settingName];
+                
+                // Find checkbox with matching setting name
+                const checkbox = document.querySelector(`input[type="checkbox"][onchange*="${settingName}"]`);
+                if (checkbox) {
+                    checkbox.checked = value;
+                }
+                
+                // Find select or input with matching id
+                const element = document.getElementById(settingName);
+                if (element) {
+                    element.value = value;
+                }
+            });
+        }
+
+        // Toast Notification Function
+        function showToast(message, type = 'info') {
+            // Remove existing toast if any
+            const existingToast = document.querySelector('.toast-notification');
+            if (existingToast) {
+                existingToast.remove();
+            }
+
+            // Create toast element
+            const toast = document.createElement('div');
+            toast.className = `toast-notification toast-${type}`;
+            toast.innerHTML = `
+                <div class="toast-content">
+                    <span class="toast-icon">${type === 'success' ? '✅' : type === 'error' ? '❌' : 'ℹ️'}</span>
+                    <span class="toast-message">${message}</span>
+                </div>
+            `;
+
+            // Add toast styles
+            toast.style.cssText = `
+                position: fixed;
+                top: 20px;
+                right: 20px;
+                background: white;
+                border-radius: 12px;
+                padding: 16px 20px;
+                box-shadow: 0 8px 32px rgba(0, 0, 0, 0.12);
+                border-left: 4px solid ${type === 'success' ? '#27ae60' : type === 'error' ? '#e74c3c' : '#4a90e2'};
+                z-index: 10001;
+                transform: translateX(100%);
+                opacity: 0;
+                transition: all 0.3s ease;
+                max-width: 400px;
+            `;
+
+            // Add to document
+            document.body.appendChild(toast);
+
+            // Animate in
+            setTimeout(() => {
+                toast.style.transform = 'translateX(0)';
+                toast.style.opacity = '1';
+            }, 100);
+
+            // Auto remove after 4 seconds
+            setTimeout(() => {
+                toast.style.transform = 'translateX(100%)';
+                toast.style.opacity = '0';
+                setTimeout(() => {
+                    if (toast.parentNode) {
+                        toast.parentNode.removeChild(toast);
+                    }
+                }, 300);
+            }, 4000);
         }
 
         // Update navigation state
@@ -1267,7 +1700,7 @@
                 'followersNavBtn': () => changeView('followers'),
                 'followingNavBtn': () => changeView('following'),
                 'activityNavBtn': () => changeView('activity'),
-                'settingsNavBtn': () => changeView('settings'),
+                'settingsNavBtn': () => window.location.href = 'settings.html',
                 'logoutBtn': handleLogout
             };
             
@@ -1852,6 +2285,8 @@
             };
 
             appState.boards.unshift(newBoard);
+            appState.userBoards = appState.userBoards || [];
+            appState.userBoards.unshift(newBoard);
                     // Try to persist to server so board behaves like real server board
                     try {
                         const token = localStorage.getItem('token') || localStorage.getItem('authToken');
@@ -1877,6 +2312,14 @@
                                     appState.boards[idx] = normalized;
                                 } else {
                                     appState.boards.unshift(normalized);
+                                }
+                                
+                                // Also update userBoards
+                                const userIdx = appState.userBoards.findIndex(b => b.id === tempId);
+                                if (userIdx !== -1) {
+                                    appState.userBoards[userIdx] = normalized;
+                                } else {
+                                    appState.userBoards.unshift(normalized);
                                 }
 
                                 // Ensure UI re-renders and counts update
@@ -1909,6 +2352,9 @@
             // Close modal and show success
             closeModal();
             showToast(`Board "${title}" created successfully!`, 'success');
+            
+            // Save to localStorage
+            saveUserBoardsToLocal();
 
             // Re-render if viewing boards
             if (appState.activeView === 'boards') {
@@ -2175,22 +2621,220 @@
             const token = localStorage.getItem('token') || localStorage.getItem('authToken');
             
             try {
-                const response = await fetch(`http://localhost:3002/api/boards/${boardId}`, {
-                    method: 'DELETE',
-                    headers: { 'Authorization': `Bearer ${token}` }
-                });
-                
-                if (response.ok) {
-                    showToast('Board deleted successfully!', 'success');
-                    // Remove from local state and re-render
-                    appState.boards = appState.boards.filter(board => board.id !== boardId);
-                    render();
-                } else {
-                    throw new Error('Failed to delete board');
+                if (token) {
+                    const response = await fetch(`http://localhost:3002/api/boards/${boardId}`, {
+                        method: 'DELETE',
+                        headers: { 'Authorization': `Bearer ${token}` }
+                    });
+                    
+                    if (!response.ok) {
+                        throw new Error('Failed to delete board from server');
+                    }
                 }
+                
+                // Remove from local state
+                appState.boards = appState.boards.filter(board => board.id !== boardId && board._id !== boardId);
+                appState.userBoards = appState.userBoards.filter(board => board.id !== boardId && board._id !== boardId);
+                
+                // Remove from localStorage as well
+                const localBoards = JSON.parse(localStorage.getItem('inspo:localBoards') || '[]');
+                const filteredLocalBoards = localBoards.filter(board => board.id !== boardId && board._id !== boardId);
+                localStorage.setItem('inspo:localBoards', JSON.stringify(filteredLocalBoards));
+                
+                showToast('Board deleted successfully!', 'success');
+                
+                // Refresh the view and update counters
+                loadBoardsView();
+                renderProfilePane();
+                
             } catch (error) {
                 console.error('Error deleting board:', error);
                 showToast('Error deleting board', 'error');
+            }
+        }
+
+        // Bulk delete all user boards
+        async function deleteAllUserBoards() {
+            if (!confirm('Are you sure you want to delete ALL your boards? This cannot be undone.')) {
+                return;
+            }
+            
+            const token = localStorage.getItem('token') || localStorage.getItem('authToken');
+            let deletedCount = 0;
+            
+            try {
+                // Clear from localStorage first
+                localStorage.removeItem('inspo:localBoards');
+                
+                // If we have userBoards, delete them from server
+                if (appState.userBoards && appState.userBoards.length > 0) {
+                    for (const board of appState.userBoards) {
+                        try {
+                            if (token) {
+                                const response = await fetch(`http://localhost:3002/api/boards/${board.id}`, {
+                                    method: 'DELETE',
+                                    headers: { 'Authorization': `Bearer ${token}` }
+                                });
+                                if (response.ok) {
+                                    deletedCount++;
+                                }
+                            }
+                        } catch (e) {
+                            console.warn(`Failed to delete board ${board.id}:`, e);
+                        }
+                    }
+                }
+                
+                // If authenticated, also try to get and delete all server boards
+                if (token) {
+                    try {
+                        const response = await fetch('http://localhost:3002/api/boards', {
+                            headers: { 'Authorization': `Bearer ${token}` }
+                        });
+                        if (response.ok) {
+                            const data = await response.json();
+                            const serverBoards = data.boards || [];
+                            for (const board of serverBoards) {
+                                try {
+                                    const deleteResponse = await fetch(`http://localhost:3002/api/boards/${board.id || board._id}`, {
+                                        method: 'DELETE',
+                                        headers: { 'Authorization': `Bearer ${token}` }
+                                    });
+                                    if (deleteResponse.ok) {
+                                        deletedCount++;
+                                    }
+                                } catch (e) {
+                                    console.warn(`Failed to delete server board:`, e);
+                                }
+                            }
+                        }
+                    } catch (e) {
+                        console.warn('Failed to fetch server boards for deletion:', e);
+                    }
+                }
+                
+                // Clear from local state
+                appState.boards = [];
+                appState.userBoards = [];
+                
+                showToast(`Successfully deleted all boards (${deletedCount} from server)`, 'success');
+                render();
+                
+            } catch (error) {
+                console.error('Error deleting boards:', error);
+                showToast('Error deleting some boards', 'error');
+            }
+        }
+
+        // Quick function to delete all visible boards immediately 
+        function deleteAllVisibleBoards() {
+            if (!confirm('This will delete ALL visible boards immediately. Are you sure?')) {
+                return;
+            }
+            
+            try {
+                // Get all boards currently visible on screen
+                const visibleBoardElements = document.querySelectorAll('.pinterest-board-card');
+                let deletedCount = 0;
+                
+                visibleBoardElements.forEach(element => {
+                    // Remove the element from DOM
+                    element.remove();
+                    deletedCount++;
+                });
+                
+                // Clear all state
+                appState.boards = [];
+                appState.userBoards = [];
+                localStorage.removeItem('inspo:localBoards');
+                
+                showToast(`Removed ${deletedCount} visible boards`, 'success');
+                render();
+                
+            } catch (error) {
+                console.error('Error deleting visible boards:', error);
+                showToast('Error deleting boards', 'error');
+            }
+        }
+
+        // Save user boards to localStorage
+        function saveUserBoardsToLocal() {
+            try {
+                const userBoardsToSave = appState.userBoards.filter(board => board._local || !board.id.startsWith('board-'));
+                localStorage.setItem('inspo:localBoards', JSON.stringify(userBoardsToSave));
+            } catch (error) {
+                console.warn('Failed to save boards to localStorage:', error);
+            }
+        }
+
+        // Clean up orphaned/unlisted boards
+        function cleanupOrphanedBoards() {
+            try {
+                // Clear any orphaned boards from localStorage
+                const localBoards = JSON.parse(localStorage.getItem('inspo:localBoards') || '[]');
+                const validBoards = localBoards.filter(board => {
+                    // Keep boards that have valid titles and aren't corrupted
+                    return board && board.title && board.title.trim() && board.id;
+                });
+                
+                if (validBoards.length !== localBoards.length) {
+                    localStorage.setItem('inspo:localBoards', JSON.stringify(validBoards));
+                    console.log(`Cleaned up ${localBoards.length - validBoards.length} orphaned local boards`);
+                }
+                
+                // Clear any temporary boards from appState that might not be showing
+                if (appState.boards) {
+                    const validAppBoards = appState.boards.filter(board => {
+                        return board && board.title && board.title.trim() && board.id;
+                    });
+                    appState.boards = validAppBoards;
+                }
+                
+                if (appState.userBoards) {
+                    const validUserBoards = appState.userBoards.filter(board => {
+                        return board && board.title && board.title.trim() && board.id;
+                    });
+                    appState.userBoards = validUserBoards;
+                }
+                
+                // Re-render to reflect cleanup
+                render();
+                showToast('Cleaned up orphaned boards', 'success');
+                
+            } catch (error) {
+                console.error('Error cleaning up orphaned boards:', error);
+                showToast('Error cleaning up boards', 'error');
+            }
+        }
+
+        // Clear all boards and start fresh
+        function clearAllBoards() {
+            if (!confirm('Are you sure you want to clear ALL boards (including any hidden/orphaned ones)? This will reset everything.')) {
+                return;
+            }
+            
+            try {
+                // Clear localStorage
+                localStorage.removeItem('inspo:localBoards');
+                localStorage.removeItem('inspo:boards');
+                localStorage.removeItem('boards');
+                
+                // Clear app state
+                appState.boards = [];
+                appState.userBoards = [];
+                appState.pins = [];
+                appState.userPins = [];
+                
+                // Clear any session storage
+                sessionStorage.removeItem('boards');
+                sessionStorage.removeItem('userBoards');
+                
+                render();
+                showToast('All boards cleared successfully', 'success');
+                
+            } catch (error) {
+                console.error('Error clearing all boards:', error);
+                showToast('Error clearing boards', 'error');
             }
         }
 
@@ -2608,24 +3252,34 @@
         // Initialize page when DOM loads
         document.addEventListener('DOMContentLoaded', function() {
             console.log('Initializing boards page...');
+            
+            // Clear any old local board data to start fresh
+            localStorage.removeItem('inspo:localBoards');
+            
             setupEventListeners();
             setupPinterestActions();
-            loadUserProfile();
-                        // Apply incoming query params for view and toast
-                        (function handleQuery(){
-                            const params = new URLSearchParams(window.location.search);
-                            const view = params.get('view');
-                            const toast = params.get('toast');
-                            if (view) {
-                                changeView(view);
-                            }
-                            if (toast === 'boardCreated') {
-                                showToast('Board created successfully!', 'success');
-                            } else if (toast === 'pinCreated') {
-                                showToast('Pin created successfully!', 'success');
-                            }
-                        })();
-                        loadBoardsView();
+            
+            // Load user data first, then load boards
+            loadUserProfile().then(function() {
+                // Apply incoming query params for view and toast
+                (function handleQuery(){
+                    const params = new URLSearchParams(window.location.search);
+                    const view = params.get('view');
+                    const toast = params.get('toast');
+                    if (view) {
+                        changeView(view);
+                    }
+                    if (toast === 'boardCreated') {
+                        showToast('Board created successfully!', 'success');
+                    } else if (toast === 'pinCreated') {
+                        showToast('Pin created successfully!', 'success');
+                    }
+                })();
+                loadBoardsView();
+            }).catch(function(error) {
+                console.error('Error loading user profile:', error);
+                loadBoardsView(); // Try to load boards anyway
+            });
         });
 
         // Setup all button event listeners
@@ -2727,7 +3381,7 @@
             if (settingsNavBtn) {
                 settingsNavBtn.onclick = function(e) {
                     e.preventDefault();
-                    showSettingsView();
+                    window.location.href = 'settings.html';
                 };
             }
             
@@ -2862,51 +3516,41 @@
             
             container.innerHTML = '<div class="loading">Loading boards...</div>';
             
-            fetch('http://localhost:3002/api/boards', {
-                headers: { 'Authorization': 'Bearer ' + token }
-            })
-            .then(function(response) {
-                return response.json();
-            })
-            .then(function(data) {
-                const boards = data.boards || [];
-                container.innerHTML = '';
-                
-                if (boards.length === 0) {
-                    container.innerHTML = `
-                        <div class="no-content">
-                            <h3>No boards yet</h3>
-                            <p>Create your first board to organize your pins!</p>
-                            <button onclick="window.location.href='create-board.html'" class="btn btn-primary">Create Board</button>
-                        </div>
-                    `;
-                    // Also append any local boards created in fallback mode
-                    const localBoards = JSON.parse(localStorage.getItem('inspo:localBoards') || '[]');
-                    if (localBoards.length) {
-                        container.innerHTML = '';
-                        localBoards.forEach(function(board) {
-                            const boardElement = createBoardElement(board);
-                            container.appendChild(boardElement);
-                        });
-                    }
-                    return;
-                }
-                
-                boards.forEach(function(board) {
-                    const boardElement = createBoardElement(board);
-                    container.appendChild(boardElement);
+            // Use existing userBoards data, or fetch if not available
+            const userBoards = appState.userBoards || [];
+            
+            if (userBoards.length === 0) {
+                // If no boards in appState, try to fetch them
+                fetchUserBoards().then(function() {
+                    const refreshedBoards = appState.userBoards || [];
+                    renderBoardsInContainer(refreshedBoards, container);
+                }).catch(function(error) {
+                    console.error('Error loading boards:', error);
+                    container.innerHTML = '<div class="error">Error loading boards</div>';
                 });
-
-                // Append any locally created boards (fallback mode)
-                const localBoards = JSON.parse(localStorage.getItem('inspo:localBoards') || '[]');
-                localBoards.forEach(function(board) {
-                    const boardElement = createBoardElement(board);
-                    container.appendChild(boardElement);
-                });
-            })
-            .catch(function(error) {
-                console.error('Error loading boards:', error);
-                container.innerHTML = '<div class="error">Error loading boards</div>';
+            } else {
+                // Use existing data
+                renderBoardsInContainer(userBoards, container);
+            }
+        }
+        
+        function renderBoardsInContainer(userBoards, container) {
+            container.innerHTML = '';
+            
+            if (userBoards.length === 0) {
+                container.innerHTML = `
+                    <div class="no-content">
+                        <h3>No boards yet</h3>
+                        <p>Create your first board to organize your pins!</p>
+                        <button onclick="window.location.href='create-board.html'" class="btn btn-primary">Create Board</button>
+                    </div>
+                `;
+                return;
+            }
+            
+            userBoards.forEach(function(board) {
+                const boardElement = createBoardElement(board);
+                container.appendChild(boardElement);
             });
         }
 
@@ -3020,6 +3664,12 @@
         function createBoardElement(board) {
             const div = document.createElement('div');
             div.className = 'inspoSphere-card board-card';
+            
+            // Check if this is user's board to show delete option
+            const currentUserId = appState.currentUser?.id || appState.currentUser?._id;
+            const boardOwnerId = board.owner?._id || board.owner?.id || board.owner;
+            const isUserBoard = currentUserId && (boardOwnerId === currentUserId || board._local);
+            
             div.innerHTML = `
                 <div class="card-image">
                     <img src="${board.coverImage || 'https://images.unsplash.com/photo-1560472354-b33ff0c44a43?w=300&h=200&fit=crop'}" 
@@ -3027,6 +3677,7 @@
                     <div class="card-overlay">
                         <button class="card-action-btn save-btn">💾</button>
                         <button class="card-action-btn share-btn">🔗</button>
+                        ${isUserBoard ? '<button class="card-action-btn delete-btn" onclick="event.stopPropagation(); confirmDeleteBoard(\'' + (board._id || board.id) + '\');">🗑️</button>' : ''}
                         <button class="card-action-btn more-btn">⋯</button>
                     </div>
                 </div>
@@ -3041,7 +3692,7 @@
             
             // Add click handler
             div.onclick = function() {
-                window.location.href = 'board-detail.html?id=' + board._id;
+                window.location.href = 'board-detail.html?id=' + (board._id || board.id);
             };
             
             return div;
@@ -3390,10 +4041,10 @@
             if (!token) {
                 console.error('No token found, redirecting to login');
                 window.location.href = 'login.html';
-                return;
+                return Promise.reject('No token');
             }
             
-            fetch('http://localhost:3002/api/auth/profile', {
+            return fetch('http://localhost:3002/api/auth/profile', {
                 headers: {
                     'Authorization': 'Bearer ' + token
                 }
@@ -3407,7 +4058,22 @@
             })
             .then(function(userData) {
                 console.log('User profile loaded:', userData);
+                
+                // Set the current user in appState
+                appState.currentUser = {
+                    id: userData.user?.id || userData.id,
+                    _id: userData.user?._id || userData._id,
+                    name: userData.user?.name || userData.name,
+                    username: userData.user?.username || userData.username,
+                    email: userData.user?.email || userData.email,
+                    bio: userData.user?.bio || userData.bio,
+                    avatar: userData.user?.avatar || userData.avatar
+                };
+                
                 updateProfileDisplay(userData);
+                
+                // Now fetch user boards
+                return fetchUserBoards();
             })
             .catch(function(error) {
                 console.error('Error loading user profile:', error);
@@ -3416,20 +4082,29 @@
                     localStorage.removeItem('authToken');
                     window.location.href = 'login.html';
                 }
+                throw error;
             });
         }
 
         function updateProfileDisplay(userData) {
+            const user = userData.user || userData;
+            const resolved = appState.currentUser || user;
             const profileName = document.getElementById('profileNameDisplay');
             const profileUsername = document.getElementById('profileUsernameDisplay');
             const profileBio = document.getElementById('profileBioDisplay');
             const profileAvatar = document.getElementById('profileAvatarDisplay');
             
-            if (profileName) profileName.textContent = userData.name || 'User Name';
-            if (profileUsername) profileUsername.textContent = '@' + (userData.username || 'username');
-            if (profileBio) profileBio.textContent = userData.bio || 'Bio not set';
+            if (profileName) profileName.textContent = resolved.name || user.name || 'User Name';
+            if (profileUsername) profileUsername.textContent = '@' + (resolved.username || user.username || user.email?.split('@')[0] || 'username');
+            if (profileBio) profileBio.textContent = resolved.bio || user.bio || 'Bio not set';
             if (profileAvatar) {
-                profileAvatar.textContent = userData.name ? userData.name.charAt(0).toUpperCase() : 'U';
+                const avatarUrl = resolved.avatar || resolved.profilePicture || user.avatar || user.profilePicture;
+                if (avatarUrl) {
+                    profileAvatar.innerHTML = `<img src="${avatarUrl}" alt="${resolved.name || user.name || 'Profile'}" />`;
+                } else {
+                    const nameForInitial = resolved.name || user.name || 'U';
+                    profileAvatar.textContent = nameForInitial.charAt(0).toUpperCase();
+                }
             }
             
             console.log('Profile display updated successfully');
